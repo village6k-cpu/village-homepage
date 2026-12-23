@@ -12,6 +12,21 @@ export default function Header() {
   const [location, setLocation] = useLocation();
   const searchRef = useRef<HTMLDivElement>(null);
 
+  // 문의 버튼이 보일 때는 플로팅 버튼으로 장비 사진이나 가격을 가리지 않는다.
+  const [showFloatingChat, setShowFloatingChat] = useState(false);
+  useEffect(() => {
+    const actions = document.querySelector("main [data-rental-actions]");
+    if (!actions || !("IntersectionObserver" in window)) {
+      setShowFloatingChat(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      setShowFloatingChat(!entry.isIntersecting);
+    }, { rootMargin: "-80px 0px 0px" });
+    observer.observe(actions);
+    return () => observer.disconnect();
+  }, [location]);
+
   // FAQ 펄스 — 항상 표시 (FAQ 페이지 자체에서는 가림)
   const showFaqDot = location !== "/faq";
 
@@ -63,7 +78,7 @@ export default function Header() {
         </Link>
 
         {/* Desktop Nav */}
-        <div className="hidden md:flex items-center gap-8 lg:gap-10 font-medium text-sm">
+        <div className={`hidden ${searchOpen ? "xl:flex" : "lg:flex"} items-center gap-8 xl:gap-10 font-medium text-sm`}>
           {/* 장비목록 — 호버 드롭다운 */}
           <div className="relative"
             onMouseEnter={() => setEquipOpen(true)}
@@ -116,13 +131,13 @@ export default function Header() {
         </div>
 
         {/* Right side: search + CTA */}
-        <div className="flex items-center gap-1.5 md:gap-4">
+        <div className="flex items-center gap-1.5 sm:gap-4">
           {/* Desktop search */}
-          <div className="hidden md:block relative" ref={searchRef}>
-            <div className="flex items-center gap-2 bg-bg-primary border border-divider rounded-lg px-4 py-2 transition-all"
+          <div className="hidden lg:block relative" ref={searchRef}>
+            <div className="flex items-center gap-2 bg-bg-primary border border-divider rounded-lg transition-[width]"
               style={{ width: searchOpen ? "300px" : "40px", overflow: "hidden" }}>
               <button onClick={() => { setSearchOpen(!searchOpen); if (!searchOpen) setTimeout(() => document.getElementById("headerSearch")?.focus(), 100); }}
-                className="flex-shrink-0 text-text-muted hover:text-text-primary">
+                aria-label="장비 검색" aria-expanded={searchOpen} className="grid h-10 w-10 shrink-0 place-items-center text-text-secondary hover:text-text-primary">
                 <span className="material-symbols-outlined" style={{ fontSize: "20px" }}>search</span>
               </button>
               {searchOpen && (
@@ -130,7 +145,7 @@ export default function Header() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   onKeyDown={(e) => { if (e.key === "Enter") doSearch(searchQuery); }}
-                  className="flex-1 text-sm outline-none bg-transparent"
+                  className="min-w-0 flex-1 pr-3 text-sm outline-none bg-transparent"
                   autoFocus />
               )}
             </div>
@@ -173,7 +188,7 @@ export default function Header() {
 
           {/* 모바일 전용 — FAQ 빠른 진입 (햄버거 옆 항상 노출) */}
           <Link href="/faq"
-            className="md:hidden relative inline-flex items-center px-3 py-1.5 rounded-md border border-accent/40 bg-accent/5 text-accent text-xs font-semibold"
+            className="lg:hidden relative inline-flex items-center px-3 py-1.5 rounded-md border border-accent/40 bg-accent/5 text-accent text-xs font-semibold"
             aria-label="자주묻는질문">
             FAQ
             {showFaqDot && (
@@ -185,12 +200,12 @@ export default function Header() {
           </Link>
 
           <Link href="/guide"
-            className="md:hidden inline-flex items-center px-2.5 py-1.5 rounded-md border border-divider bg-white text-text-primary text-xs font-semibold"
+            className="lg:hidden inline-flex items-center px-2.5 py-1.5 rounded-md border border-divider bg-white text-text-primary text-xs font-semibold"
             aria-label="장비 사용법">
             사용법
           </Link>
 
-          <button className="md:hidden text-text-primary" onClick={() => setMobileOpen(!mobileOpen)}>
+          <button className="lg:hidden text-text-primary" aria-label={mobileOpen ? "메뉴 닫기" : "메뉴 열기"} aria-expanded={mobileOpen} onClick={() => setMobileOpen(!mobileOpen)}>
             <span className="material-symbols-outlined text-3xl">{mobileOpen ? "close" : "menu"}</span>
           </button>
         </div>
@@ -198,7 +213,7 @@ export default function Header() {
 
       {/* Mobile menu */}
       {mobileOpen && (
-        <div className="md:hidden bg-bg-card border-t border-divider px-6 py-4">
+        <div className="lg:hidden max-h-[calc(100dvh-5rem)] overflow-y-auto bg-bg-card border-t border-divider px-6 py-4">
           {/* Mobile search */}
           <div className="relative mb-3">
             <div className="flex items-center gap-2 bg-bg-primary border border-divider rounded-lg px-3 py-2.5">
@@ -272,13 +287,13 @@ export default function Header() {
     </nav>
 
     {/* 모바일 플로팅 카카오톡 버튼 */}
-    <a href={inquiryUrl} target="_blank" rel="noopener noreferrer"
-      className="md:hidden fixed bottom-6 right-5 z-50 w-14 h-14 rounded-full bg-[#FAE100] flex items-center justify-center shadow-lg hover:bg-[#E6D000] transition-colors active:scale-95"
+    {showFloatingChat && !mobileOpen && <a href={inquiryUrl} target="_blank" rel="noopener noreferrer"
+      className="sm:hidden fixed bottom-6 right-5 z-50 w-14 h-14 rounded-full bg-[#FAE100] flex items-center justify-center shadow-lg hover:bg-[#E6D000] transition-colors active:scale-95"
       aria-label="카톡 견적 문의">
       <svg width="28" height="28" viewBox="0 0 24 24" fill="#3C1E1E">
         <path d="M12 3C6.48 3 2 6.58 2 10.9c0 2.78 1.86 5.22 4.65 6.6-.15.56-.96 3.6-.99 3.83 0 0-.02.17.09.23.11.07.24.01.24.01.32-.04 3.7-2.44 4.28-2.86.55.08 1.13.12 1.73.12 5.52 0 10-3.58 10-7.93C22 6.58 17.52 3 12 3z"/>
       </svg>
-    </a>
+    </a>}
     </>
   );
 }

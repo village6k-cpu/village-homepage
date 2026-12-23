@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Copy, MessageCircle, UserPlus } from "lucide-react";
 import { friendUrl, inquiryTemplate, inquiryUrl, trackAction } from "@/lib/rental";
 
 export default function RentalActions({ equipment }: { equipment?: string }) {
@@ -16,11 +15,24 @@ export default function RentalActions({ equipment }: { equipment?: string }) {
   }
 
   return (
-    <div className="space-y-3">
-      {equipment && <>
-        <button className="flex items-center justify-center gap-2 w-full rounded-xl border border-divider bg-white py-3 text-sm font-semibold hover:border-accent" onClick={copy}>
-          <Copy size={16} /> 장비명이 담긴 문의 양식 복사
-        </button>
+    <div data-rental-actions>
+      <a href={inquiryUrl} target="_blank" rel="noopener noreferrer"
+        className="flex w-full items-center justify-center rounded-xl bg-[#FAE100] py-4 font-bold text-[#3C1E1E] transition-colors hover:bg-[#E6D000]">
+        카톡으로 견적 문의
+      </a>
+      <div className="mt-1 flex flex-wrap items-center justify-center gap-x-5 text-sm font-medium">
+        {equipment && (
+          <button type="button" className="inline-flex min-h-11 items-center gap-1.5 hover:text-accent" onClick={copy}>
+            <span className="material-symbols-outlined !text-base" aria-hidden="true">content_copy</span>
+            문의 양식 복사
+          </button>
+        )}
+        <a href={friendUrl} target="_blank" rel="noopener noreferrer"
+          className="inline-flex min-h-11 items-center underline decoration-text-muted underline-offset-4 hover:text-accent">
+          카카오톡 채널 추가
+        </a>
+      </div>
+      {equipment && (
         <div role="status" className="text-sm text-text-secondary">
           {status === "copied" && "복사했어요. 카톡에 붙여넣고 수량과 일정 등을 채워 주세요."}
           {status === "manual" && <>
@@ -28,17 +40,7 @@ export default function RentalActions({ equipment }: { equipment?: string }) {
             <textarea readOnly aria-label="대여 문의 양식" onFocus={e => e.target.select()} value={template} rows={7} className="mt-2 w-full rounded-lg bg-white p-3" />
           </>}
         </div>
-      </>}
-      <div className="flex flex-wrap gap-2 text-sm font-bold">
-        <a href={inquiryUrl} target="_blank" rel="noopener noreferrer"
-          className="flex flex-auto items-center justify-center gap-2 rounded-xl bg-[#FEE500] px-3 py-4 text-[#271900] hover:bg-[#f5d900]">
-          <MessageCircle size={18} fill="currentColor" /> 카톡으로 견적 문의
-        </a>
-        <a href={friendUrl} target="_blank" rel="noopener noreferrer"
-          className="flex flex-auto items-center justify-center gap-2 rounded-xl border border-current/40 px-3 py-4 hover:border-current">
-          <UserPlus size={18} /> 채널 추가
-        </a>
-      </div>
+      )}
     </div>
   );
 }
