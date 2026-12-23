@@ -1,6 +1,7 @@
 // VILLAGE Homepage
 import Header from "@/components/Header";
-import RentalHero from "@/components/RentalHero";
+import HeroBanner from "@/components/HeroBanner";
+import PopularCameras from "@/components/PopularCameras";
 import FeatureBanner from "@/components/FeatureBanner";
 import ProductSection from "@/components/ProductSection";
 import ReelsSection from "@/components/ReelsSection";
@@ -11,7 +12,8 @@ export default function Home() {
     <div className="bg-bg-primary text-text-primary">
       <Header />
       <main className="pt-20">
-        <RentalHero />
+        <HeroBanner />
+        <PopularCameras />
         <ProductSection />
         <FeatureBanner />
         <ReelsSection />
