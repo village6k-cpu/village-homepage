@@ -16,10 +16,10 @@ export default function ProductSection() {
 
   return (
     <section id="products" className="scroll-mt-20 pt-10 pb-20 bg-bg-primary">
-      <div className="max-w-[1920px] mx-auto px-8 md:px-20">
+      <div className="max-w-[1920px] mx-auto px-6 min-[360px]:px-8 md:px-20">
         <div className="mb-10 md:mb-16">
           <div className="mb-6">
-            <h2 className="text-2xl md:text-3xl font-bold text-text-primary mb-3">빌리지 렌탈 장비 목록</h2>
+            <h2 className="text-xl min-[360px]:text-2xl md:text-3xl font-bold text-text-primary mb-3">빌리지 렌탈 장비 목록</h2>
             <div className="accent-line" />
           </div>
           <div className="flex overflow-x-auto no-scrollbar gap-2 text-sm pb-1 -mx-2 px-2">
