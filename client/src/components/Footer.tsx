@@ -1,5 +1,5 @@
 // VILLAGE — Footer (다크 배경)
-import { KAKAO_URL } from "@/lib/products";
+import { inquiryUrl } from "@/lib/rental";
 
 export default function Footer() {
   return (
@@ -15,7 +15,7 @@ export default function Footer() {
             카메라빌리지는 크리에이터들의 창작 활동을 지원합니다.
           </p>
           <div className="flex gap-4">
-            <a href={KAKAO_URL} target="_blank" rel="noopener noreferrer" onClick={() => (window as any).naverConv?.()} className="text-text-muted hover:text-accent transition-colors">
+            <a aria-label="카톡 문의" href={inquiryUrl} target="_blank" rel="noopener noreferrer" className="text-text-muted hover:text-accent transition-colors">
               <span className="material-symbols-outlined">chat_bubble</span>
             </a>
             <a href="https://www.instagram.com/village.6k/" target="_blank" rel="noopener noreferrer" className="text-text-muted hover:text-accent transition-colors">

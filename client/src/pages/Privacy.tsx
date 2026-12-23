@@ -4,7 +4,7 @@
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 
-const EFFECTIVE_DATE = "2026년 5월 12일";
+const EFFECTIVE_DATE = "2026년 12월 23일";
 
 const SECTIONS: { title: string; body: React.ReactNode }[] = [
   {
@@ -124,7 +124,10 @@ const SECTIONS: { title: string; body: React.ReactNode }[] = [
     body: (
       <p>
         본 홈페이지는 사용자 경험 개선을 위해 일부 페이지에서 브라우저 로컬 저장소(localStorage)를 사용합니다.
-        예: 알림 표시 여부 등. 식별 가능한 개인정보는 저장하지 않으며, 브라우저 설정에서 언제든 삭제할 수 있습니다.
+        알림 표시 설정은 브라우저에서 삭제할 수 있습니다.
+        홈페이지 방문과 광고 효과를 분석하기 위해 네이버 애널리틱스와 네이버 검색광고 전환 추적을 사용합니다.
+        방문한 페이지 주소와 유입 경로, 문의·채널 추가 버튼 클릭과 문의 양식 복사 여부가 수집될 수 있습니다.
+        카카오톡 대화 내용은 이 분석 도구로 보내지 않습니다. 브라우저 설정에서 쿠키를 차단하거나 삭제할 수 있습니다.
       </p>
     ),
   },

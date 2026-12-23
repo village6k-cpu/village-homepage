@@ -1,4 +1,5 @@
-import { useEffect } from "react";
+import { trackPage } from "@/lib/rental";
+import { useEffect, useRef } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
@@ -20,7 +21,14 @@ import Terms from "./pages/Terms";
 /* 페이지 전환 시 스크롤 최상단으로 이동 */
 function ScrollToTop() {
   const [location] = useLocation();
+  const previous = useRef(location);
   useEffect(() => {
+    if (location !== previous.current) trackPage();
+    previous.current = location;
+    if (window.location.hash === "#products" && location === "/") {
+      document.getElementById("products")?.scrollIntoView();
+      return;
+    }
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, [location]);
   return null;

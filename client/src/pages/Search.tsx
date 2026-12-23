@@ -3,7 +3,8 @@ import { useMemo } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ProductCard from "@/components/ProductCard";
-import { products } from "@/lib/products";
+import { findEquipment } from "@/lib/rental";
+import RentalActions from "@/components/RentalActions";
 import { Link, useSearch } from "wouter";
 
 export default function Search() {
@@ -12,8 +13,7 @@ export default function Search() {
 
   const results = useMemo(() => {
     if (!query.trim()) return [];
-    const q = query.toLowerCase();
-    return products.filter((p) => p.name.toLowerCase().includes(q));
+    return findEquipment(query);
   }, [query]);
 
   return (
@@ -42,7 +42,8 @@ export default function Search() {
             <div className="text-center py-20">
               <span className="material-symbols-outlined mb-4 block" style={{ fontSize: "48px", color: "#DEDBD5" }}>search_off</span>
               <p className="text-lg font-bold mb-2">검색 결과가 없습니다</p>
-              <p className="text-sm text-text-muted">다른 키워드로 검색해보세요</p>
+              <p className="text-sm text-text-muted">찾는 모델을 알려주시면 대체 장비도 안내해 드립니다.</p>
+              <div className="mx-auto mt-5 max-w-md"><RentalActions /></div>
             </div>
           )}
         </div>

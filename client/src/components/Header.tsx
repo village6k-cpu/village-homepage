@@ -1,7 +1,8 @@
 // VILLAGE — Header (Pretendard + 코랄 accent)
 import { useState, useRef, useEffect } from "react";
 import { Link, useLocation } from "wouter";
-import { products, categories, formatPrice, KAKAO_URL } from "@/lib/products";
+import { categories, formatPrice } from "@/lib/products";
+import { findEquipment, inquiryUrl } from "@/lib/rental";
 
 export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -24,7 +25,7 @@ export default function Header() {
   };
 
   const searchResults = searchQuery.trim().length > 0
-    ? products.filter((p) => p.name.toLowerCase().includes(searchQuery.toLowerCase())).slice(0, 8)
+    ? findEquipment(searchQuery).slice(0, 8)
     : [];
 
   useEffect(() => {
@@ -165,10 +166,9 @@ export default function Header() {
             )}
           </div>
 
-          <a href={KAKAO_URL} target="_blank" rel="noopener noreferrer"
-            onClick={() => (window as any).naverConv?.()}
+          <a href={inquiryUrl} target="_blank" rel="noopener noreferrer"
             className="hidden sm:inline-block bg-[#FAE100] text-[#3C1E1E] px-6 py-2.5 font-bold text-sm rounded-lg hover:bg-[#E6D000] transition-colors">
-            카카오톡 대여 신청
+            카톡 견적 문의
           </a>
 
           {/* 모바일 전용 — FAQ 빠른 진입 (햄버거 옆 항상 노출) */}
@@ -262,10 +262,9 @@ export default function Header() {
           </Link>
 
           <div className="pt-3 mt-2 border-t border-divider">
-            <a href={KAKAO_URL} target="_blank" rel="noopener noreferrer"
-              onClick={() => (window as any).naverConv?.()}
+            <a href={inquiryUrl} target="_blank" rel="noopener noreferrer"
               className="block text-center bg-[#FAE100] text-[#3C1E1E] font-bold text-sm py-3 rounded-lg hover:bg-[#E6D000] transition-colors">
-              카카오톡 대여 신청
+              카톡 견적 문의
             </a>
           </div>
         </div>
@@ -273,10 +272,9 @@ export default function Header() {
     </nav>
 
     {/* 모바일 플로팅 카카오톡 버튼 */}
-    <a href={KAKAO_URL} target="_blank" rel="noopener noreferrer"
-      onClick={() => (window as any).naverConv?.()}
+    <a href={inquiryUrl} target="_blank" rel="noopener noreferrer"
       className="md:hidden fixed bottom-6 right-5 z-50 w-14 h-14 rounded-full bg-[#FAE100] flex items-center justify-center shadow-lg hover:bg-[#E6D000] transition-colors active:scale-95"
-      aria-label="카카오톡 대여 신청">
+      aria-label="카톡 견적 문의">
       <svg width="28" height="28" viewBox="0 0 24 24" fill="#3C1E1E">
         <path d="M12 3C6.48 3 2 6.58 2 10.9c0 2.78 1.86 5.22 4.65 6.6-.15.56-.96 3.6-.99 3.83 0 0-.02.17.09.23.11.07.24.01.24.01.32-.04 3.7-2.44 4.28-2.86.55.08 1.13.12 1.73.12 5.52 0 10-3.58 10-7.93C22 6.58 17.52 3 12 3z"/>
       </svg>

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://village6k.co.kr/sitemap.xml
+Sitemap: https://www.village6k.co.kr/sitemap.xml

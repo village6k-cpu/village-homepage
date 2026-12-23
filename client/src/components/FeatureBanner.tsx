@@ -1,7 +1,7 @@
 // VILLAGE — Feature Bar (플랫 디자인)
 export default function FeatureBanner() {
   const features = [
-    { icon: "forum", title: "카카오톡 예약", desc: "24시간 간편 상담" },
+    { icon: "forum", title: "카카오톡 예약", desc: "장비와 일정으로 문의" },
     { icon: "battery_full", title: "배터리 + SD 무료", desc: "35,000원 상당 구성" },
     { icon: "payments", title: "보증금 없음", desc: "선결제도 없음" },
     { icon: "location_on", title: "홍대입구역", desc: "1번출구 도보 3분" },

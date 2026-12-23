@@ -1,7 +1,7 @@
 // VILLAGE — 오시는 길 (별도 페이지)
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { KAKAO_URL } from "@/lib/products";
+import { inquiryUrl } from "@/lib/rental";
 
 const ADDRESS = "서울 마포구 동교로 23길 32 엠페로빌딩 2층";
 const MAP_EMBED = `https://www.google.com/maps?q=${encodeURIComponent("서울 마포구 동교로23길 32 엠페로빌딩")}&hl=ko&z=17&output=embed`;
@@ -116,13 +116,12 @@ export default function Location() {
               </h3>
               <p className="text-white/60 text-sm mt-2">보증금/선결제 없음 · 배터리·SD카드 무료 포함</p>
             </div>
-            <a href={KAKAO_URL} target="_blank" rel="noopener noreferrer"
-              onClick={() => (window as any).naverConv?.()}
+            <a href={inquiryUrl} target="_blank" rel="noopener noreferrer"
               className="flex-shrink-0 inline-flex items-center justify-center gap-2.5 bg-[#FAE100] text-[#3C1E1E] px-7 py-4 font-bold text-base rounded-xl hover:bg-[#E6D000] active:scale-[0.98] transition-all">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="#3C1E1E">
                 <path d="M12 3C6.48 3 2 6.58 2 10.9c0 2.78 1.86 5.22 4.65 6.6-.15.56-.96 3.6-.99 3.83 0 0-.02.17.09.23.11.07.24.01.24.01.32-.04 3.7-2.44 4.28-2.86.55.08 1.13.12 1.73.12 5.52 0 10-3.58 10-7.93C22 6.58 17.52 3 12 3z"/>
               </svg>
-              카카오톡으로 예약하기
+              카톡으로 예약 문의
             </a>
           </div>
         </div>

@@ -3,7 +3,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import FieldGuideVideo from "@/components/FieldGuideVideo";
 import { fieldGuides } from "@/lib/fieldGuides";
-import { KAKAO_URL } from "@/lib/products";
+import { inquiryUrl } from "@/lib/rental";
 import NotFound from "@/pages/NotFound";
 
 export default function FieldGuideDetail() {
@@ -92,7 +92,7 @@ export default function FieldGuideDetail() {
 
           <div className="mt-6 border-t border-divider pt-5 text-sm leading-7">
             <p className="text-text-secondary">연결 방법이 확실하지 않으면 사용 중인 장비와 연결 상태를 알려주세요.</p>
-            <a href={KAKAO_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 font-bold text-accent hover:underline">카카오톡으로 문의하기 <span aria-hidden="true">↗</span></a>
+            <a href={inquiryUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 font-bold text-accent hover:underline">카카오톡으로 문의하기 <span aria-hidden="true">↗</span></a>
           </div>
 
           <nav aria-label="관련 페이지" className="mt-6 flex flex-wrap gap-x-6 border-t border-divider pt-4 text-sm font-bold">

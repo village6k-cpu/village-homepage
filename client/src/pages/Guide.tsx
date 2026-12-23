@@ -6,7 +6,7 @@ import { fetchEquipmentGuides, filterEquipmentGuides } from "@/lib/equipmentGuid
 import type { EquipmentGuideVideo } from "@/lib/equipmentGuides";
 import FieldGuideCard from "@/components/FieldGuideCard";
 import { fieldGuides, type FieldGuide } from "@/lib/fieldGuides";
-import { KAKAO_URL } from "@/lib/products";
+import { inquiryUrl } from "@/lib/rental";
 
 function initialSearchQuery() {
   if (typeof window === "undefined") return "";
@@ -175,7 +175,7 @@ export default function Guide() {
         <aside className="mt-12 rounded-2xl bg-footer-bg px-6 py-7 text-center text-white md:px-10">
           <p className="font-bold">사용 중 문제가 있으면 문의해주세요.</p>
           <p className="mt-1 text-sm text-zinc-400">장비를 억지로 조작하지 말고 현재 상태를 알려주세요.</p>
-          <a href={KAKAO_URL} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[#FF9479] hover:underline">빌리지에 문의하기 <span aria-hidden="true">↗</span></a>
+          <a href={inquiryUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[#FF9479] hover:underline">빌리지에 문의하기 <span aria-hidden="true">↗</span></a>
         </aside>
       </main>
 
