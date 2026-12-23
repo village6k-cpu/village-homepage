@@ -14,6 +14,11 @@ export interface Product {
   detailNote?: string;
 }
 
+// 원래 상품명은 검색과 카톡 문의에 쓰고, 화면에서만 포함 내역을 분리한다.
+export function splitProductTitle(name: string) {
+  return name.split(/ (?=\([^()]*포함\)$)/);
+}
+
 // 바디와 렌즈를 함께 대여하는 상품도 단품과 같은 사진을 사용한다.
 const photos = {
   a7s3: "/images/products/a7s3-body.png",

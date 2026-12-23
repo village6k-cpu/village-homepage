@@ -1,7 +1,7 @@
 // VILLAGE — Product Card (플랫 디자인, 코랄 accent)
 import ProductImage from "./ProductImage";
 import { Link } from "wouter";
-import { Product, formatPrice } from "@/lib/products";
+import { Product, formatPrice, splitProductTitle } from "@/lib/products";
 import { productComponents } from "@/lib/productComponents";
 
 const tagStyles: Record<string, string> = {
@@ -12,6 +12,7 @@ const tagStyles: Record<string, string> = {
 };
 
 export default function ProductCard({ product }: { product: Product }) {
+  const [title, included] = splitProductTitle(product.name);
   const tagClass = product.tag ? tagStyles[product.tag] || "bg-bg-primary text-text-secondary" : "";
   const hasComponents = !!productComponents[product.id];
 
@@ -33,7 +34,10 @@ export default function ProductCard({ product }: { product: Product }) {
         )}
       </div>
       <div className="flex flex-1 flex-col px-4 pb-6 pt-3 xl:px-6">
-        <h3 className="break-keep text-balance [overflow-wrap:anywhere] font-bold text-base xl:text-lg mb-1 text-text-primary">{product.name}</h3>
+        <h3 className="break-keep text-balance [overflow-wrap:anywhere] font-bold text-base xl:text-lg mb-1 text-text-primary">
+          {title}
+          {included && <span className="mt-1 block text-xs font-medium text-text-secondary"> {included}</span>}
+        </h3>
         <p className="text-text-muted text-xs mb-4">{product.category}</p>
         <div className="mt-auto flex justify-between items-end">
           {product.priceDay === 0 ? (

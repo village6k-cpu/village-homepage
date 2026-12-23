@@ -6,7 +6,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import UsageNoticePopup from "@/components/UsageNoticePopup";
 import RentalActions from "@/components/RentalActions";
-import { products, formatPrice, Product } from "@/lib/products";
+import { products, formatPrice, Product, splitProductTitle } from "@/lib/products";
 import { productComponents, Component } from "@/lib/productComponents";
 
 const tagStyles: Record<string, string> = {
@@ -44,7 +44,7 @@ export default function ProductDetail() {
   }
 
   const components = productComponents[id] || [];
-  const [title, included] = product.name.split(/ (?=\([^()]*포함\)$)/);
+  const [title, included] = splitProductTitle(product.name);
   const discountPrice = Math.round(product.priceDay * 0.7);
   const tagClass = product.tag ? tagStyles[product.tag] || "" : "";
   const noticeVariant = [69, 92, 106, 107].includes(id) ? "gm-zoom" : "default";
