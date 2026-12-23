@@ -188,7 +188,7 @@ export const products: Product[] = [
   name: "소니 AX-700 캠코더(4K)",
   priceDay: 30000,
   category: "카메라",
-  image: "/images/products/021.png",
+  image: "/images/products/ax700.jpg",
   productUrl: "https://village6k.co.kr/product/010d35ea-3ab6-4271-ac79-0d3849d027f3"
   },
   {
@@ -605,7 +605,7 @@ export const products: Product[] = [
   priceDay: 40000,
   originalPrice: 40000,
   category: "카메라",
-  image: "/images/products/070.png",
+  image: "/images/products/a7s3-body.png",
   productUrl: "https://village6k.co.kr/product/cleansingbar-calendula",
   tag: "SALE"
   },
@@ -615,7 +615,7 @@ export const products: Product[] = [
   priceDay: 50000,
   originalPrice: 50000,
   category: "카메라",
-  image: "/images/products/071.png",
+  image: "/images/products/fx3-front.jpg",
   productUrl: "https://village6k.co.kr/product/cleansingbar-calendula-32",
   tag: "SALE"
   },
@@ -633,7 +633,7 @@ export const products: Product[] = [
   priceDay: 60000,
   originalPrice: 70000,
   category: "카메라 풀세트",
-  image: "/images/products/073.png",
+  image: "/images/products/fx6.png",
   productUrl: "https://village6k.co.kr/product/cleansingbar-calendula-32-35",
   tag: "SALE"
   },
