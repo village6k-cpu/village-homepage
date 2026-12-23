@@ -965,7 +965,7 @@ export const products: Product[] = [
   name: "소니 A7S3 풀세트",
   priceDay: 80000,
   category: "카메라 풀세트",
-  image: "/images/products/112.png",
+  image: "/images/products/a7s3-body.png",
   productUrl: "https://village6k.co.kr/product/milk"
   },
   {
@@ -1460,7 +1460,7 @@ export const products: Product[] = [
   name: "소니 FX3 풀세트",
   priceDay: 90000,
   category: "카메라 풀세트",
-  image: "/images/products/170.png",
+  image: "/images/products/fx3-front.jpg",
   productUrl: "https://village6k.co.kr/product/milk-89"
   },
   {
@@ -1532,7 +1532,7 @@ export const products: Product[] = [
   name: "소니 FX6 풀세트",
   priceDay: 130000,
   category: "카메라 풀세트",
-  image: "/images/products/179.png",
+  image: "/images/products/fx6.png",
   productUrl: "https://village6k.co.kr/product/cleansingbar-menthol"
   },
   {
