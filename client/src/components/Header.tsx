@@ -1,6 +1,7 @@
 // VILLAGE — Header (Pretendard + 코랄 accent)
 import { useState, useRef, useEffect } from "react";
 import { Link, useLocation } from "wouter";
+import ProductImage from "./ProductImage";
 import { categories, formatPrice } from "@/lib/products";
 import { findEquipment, inquiryUrl } from "@/lib/rental";
 
@@ -73,7 +74,11 @@ export default function Header() {
     <nav className="fixed top-0 w-full z-50 bg-[#F5F3EF]/90 backdrop-blur-md h-20 px-4 sm:px-8 border-b border-divider">
       <div className="flex justify-between items-center h-full max-w-[1920px] mx-auto">
         {/* Logo — VILLAGE. (bold + coral dot) */}
-        <Link href="/" className="text-xl sm:text-2xl font-black tracking-tight text-text-primary">
+        <Link href="/" className="text-xl sm:text-2xl font-black tracking-tight text-text-primary"
+          onClick={() => {
+            setMobileOpen(false);
+            if (location === "/") window.scrollTo(0, 0);
+          }}>
           VILLAGE<span className="text-accent">.</span>
         </Link>
 
@@ -156,7 +161,7 @@ export default function Header() {
                     className="flex items-center gap-3 px-4 py-3 hover:bg-bg-primary transition-colors w-full text-left"
                     onClick={() => doSearch(p.name)}>
                     <div className="w-12 h-12 rounded-lg bg-bg-primary flex-shrink-0 overflow-hidden">
-                      {p.image && <img src={p.image} alt="" className="w-full h-full object-contain" />}
+                      <ProductImage product={p} decorative eager className="mix-blend-multiply" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="text-sm font-medium truncate">{p.name}</div>

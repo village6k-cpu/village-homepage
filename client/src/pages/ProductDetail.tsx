@@ -1,4 +1,5 @@
 // VILLAGE — 장비 상세 페이지 (구성품 표시)
+import ProductImage from "@/components/ProductImage";
 import { useEffect } from "react";
 import { useParams, Link } from "wouter";
 import Header from "@/components/Header";
@@ -7,8 +8,6 @@ import UsageNoticePopup from "@/components/UsageNoticePopup";
 import RentalActions from "@/components/RentalActions";
 import { products, formatPrice, Product } from "@/lib/products";
 import { productComponents, Component } from "@/lib/productComponents";
-
-const DEFAULT_IMG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' fill='%23F5F3EF'%3E%3Crect width='400' height='300'/%3E%3Ctext x='200' y='150' text-anchor='middle' dy='.3em' fill='%23999999' font-size='14' font-family='sans-serif'%3ENo Image%3C/text%3E%3C/svg%3E";
 
 const tagStyles: Record<string, string> = {
   SALE: "bg-accent text-white",
@@ -45,7 +44,7 @@ export default function ProductDetail() {
   }
 
   const components = productComponents[id] || [];
-  const img = product.image && product.image.length > 0 ? product.image : DEFAULT_IMG;
+  const [title, included] = product.name.split(/ (?=\([^()]*포함\)$)/);
   const discountPrice = Math.round(product.priceDay * 0.7);
   const tagClass = product.tag ? tagStyles[product.tag] || "" : "";
   const noticeVariant = [69, 92, 106, 107].includes(id) ? "gm-zoom" : "default";
@@ -80,7 +79,7 @@ export default function ProductDetail() {
             {/* 이미지 */}
             <div className="md:w-1/2">
               <div className="bg-white rounded-2xl p-8 md:p-12 flex items-center justify-center aspect-[4/3] relative">
-                <img src={img} alt={product.name} className="w-full h-full object-contain" />
+                <ProductImage product={product} eager />
                 {product.tag && (
                   <div className={`absolute top-4 left-4 px-3 py-1 text-xs font-medium rounded-md ${tagClass}`}>
                     {product.tag}
@@ -92,7 +91,10 @@ export default function ProductDetail() {
             {/* 정보 */}
             <div className="md:w-1/2 flex flex-col justify-center">
               <p className="text-text-muted text-sm mb-2">{product.category}</p>
-              <h1 className="text-2xl md:text-3xl font-bold mb-6 leading-tight">{product.name}</h1>
+              <h1 className="text-2xl md:text-3xl font-bold mb-6 leading-tight break-keep [overflow-wrap:anywhere]">
+                {title}
+                {included && <span className="mt-1 block text-base font-medium text-text-secondary"> {included}</span>}
+              </h1>
 
               {/* 가격 */}
               <div className="mb-6">
@@ -250,12 +252,7 @@ export default function ProductDetail() {
                 <Link key={p.id} href={`/product/${p.id}`}
                   className="bg-white rounded-xl overflow-hidden hover:-translate-y-1 transition-transform group">
                   <div className="aspect-[4/3] p-4 flex items-center justify-center">
-                    <img
-                      src={p.image && p.image.length > 0 ? p.image : DEFAULT_IMG}
-                      alt={p.name}
-                      className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
-                      loading="lazy"
-                    />
+                    <ProductImage product={p} decorative className="motion-safe:group-hover:scale-105 transition-transform duration-500" />
                   </div>
                   <div className="p-4">
                     <h3 className="text-sm font-medium text-text-primary line-clamp-2 mb-1">{p.name}</h3>

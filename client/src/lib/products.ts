@@ -8,10 +8,20 @@ export interface Product {
   originalPrice?: number;
   category: string;
   image: string;
+  lensImage?: string;
   productUrl: string;
   tag?: 'SALE' | 'NEW' | 'BEST' | '입고예정';
   detailNote?: string;
 }
+
+// 바디와 렌즈를 함께 대여하는 상품도 단품과 같은 사진을 사용한다.
+const photos = {
+  a7s3: "/images/products/a7s3-body.png",
+  fx3: "/images/products/fx3-front.jpg",
+  fx6: "/images/products/fx6.png",
+  fe28135: "/images/products/fe28-135.jpg",
+  gm2470: "/images/products/fe24-70-gm2.jpg",
+};
 
 export const products: Product[] = [
   {
@@ -605,7 +615,7 @@ export const products: Product[] = [
   priceDay: 40000,
   originalPrice: 40000,
   category: "카메라",
-  image: "/images/products/a7s3-body.png",
+  image: photos.a7s3,
   productUrl: "https://village6k.co.kr/product/cleansingbar-calendula",
   tag: "SALE"
   },
@@ -615,7 +625,7 @@ export const products: Product[] = [
   priceDay: 50000,
   originalPrice: 50000,
   category: "카메라",
-  image: "/images/products/fx3-front.jpg",
+  image: photos.fx3,
   productUrl: "https://village6k.co.kr/product/cleansingbar-calendula-32",
   tag: "SALE"
   },
@@ -633,7 +643,7 @@ export const products: Product[] = [
   priceDay: 60000,
   originalPrice: 70000,
   category: "카메라 풀세트",
-  image: "/images/products/fx6.png",
+  image: photos.fx6,
   productUrl: "https://village6k.co.kr/product/cleansingbar-calendula-32-35",
   tag: "SALE"
   },
@@ -915,7 +925,7 @@ export const products: Product[] = [
   name: "소니 24-70 GM II",
   priceDay: 25000,
   category: "렌즈",
-  image: "/images/products/106.png",
+  image: photos.gm2470,
   productUrl: "https://village6k.co.kr/product/shampoobar-blackbean-41"
   },
   {
@@ -965,7 +975,7 @@ export const products: Product[] = [
   name: "소니 A7S3 풀세트",
   priceDay: 80000,
   category: "카메라 풀세트",
-  image: "/images/products/a7s3-body.png",
+  image: photos.a7s3,
   productUrl: "https://village6k.co.kr/product/milk"
   },
   {
@@ -1275,7 +1285,7 @@ export const products: Product[] = [
   priceDay: 30000,
   originalPrice: 30000,
   category: "렌즈",
-  image: "/images/products/149.png",
+  image: photos.fe28135,
   productUrl: "https://village6k.co.kr/product/shampoobar-blackbean-41-42",
   tag: "SALE"
   },
@@ -1373,7 +1383,8 @@ export const products: Product[] = [
   priceDay: 70000,
   originalPrice: 90000,
   category: "카메라",
-  image: "/images/products/161.png",
+  image: photos.a7s3,
+  lensImage: photos.fe28135,
   productUrl: "https://village6k.co.kr/product/cleansingbar-calendula-30",
   tag: "SALE"
   },
@@ -1383,7 +1394,8 @@ export const products: Product[] = [
   priceDay: 65000,
   originalPrice: 85000,
   category: "카메라",
-  image: "/images/products/162.png",
+  image: photos.a7s3,
+  lensImage: photos.gm2470,
   productUrl: "https://village6k.co.kr/product/cleansingbar-calendula-30-31",
   tag: "SALE"
   },
@@ -1393,7 +1405,8 @@ export const products: Product[] = [
   priceDay: 80000,
   originalPrice: 100000,
   category: "카메라",
-  image: "/images/products/163.png",
+  image: photos.fx3,
+  lensImage: photos.fe28135,
   productUrl: "https://village6k.co.kr/product/cleansingbar-calendula-32-33-34",
   tag: "SALE"
   },
@@ -1403,7 +1416,8 @@ export const products: Product[] = [
   priceDay: 75000,
   originalPrice: 95000,
   category: "카메라",
-  image: "/images/products/164.png",
+  image: photos.fx3,
+  lensImage: photos.gm2470,
   productUrl: "https://village6k.co.kr/product/cleansingbar-calendula-32-33",
   tag: "SALE"
   },
@@ -1413,7 +1427,8 @@ export const products: Product[] = [
   priceDay: 90000,
   originalPrice: 130000,
   category: "카메라 풀세트",
-  image: "/images/products/165.png",
+  image: photos.fx6,
+  lensImage: photos.fe28135,
   productUrl: "https://village6k.co.kr/product/cleansingbar-calendula-32-35-36",
   tag: "SALE"
   },
@@ -1460,7 +1475,7 @@ export const products: Product[] = [
   name: "소니 FX3 풀세트",
   priceDay: 90000,
   category: "카메라 풀세트",
-  image: "/images/products/fx3-front.jpg",
+  image: photos.fx3,
   productUrl: "https://village6k.co.kr/product/milk-89"
   },
   {
@@ -1532,7 +1547,7 @@ export const products: Product[] = [
   name: "소니 FX6 풀세트",
   priceDay: 130000,
   category: "카메라 풀세트",
-  image: "/images/products/fx6.png",
+  image: photos.fx6,
   productUrl: "https://village6k.co.kr/product/cleansingbar-menthol"
   },
   {

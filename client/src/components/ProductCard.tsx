@@ -1,4 +1,5 @@
 // VILLAGE — Product Card (플랫 디자인, 코랄 accent)
+import ProductImage from "./ProductImage";
 import { Link } from "wouter";
 import { Product, formatPrice } from "@/lib/products";
 import { productComponents } from "@/lib/productComponents";
@@ -10,19 +11,15 @@ const tagStyles: Record<string, string> = {
   "입고예정": "bg-bg-primary text-text-secondary",
 };
 
-const DEFAULT_IMG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' fill='%23F5F3EF'%3E%3Crect width='400' height='300'/%3E%3Ctext x='200' y='150' text-anchor='middle' dy='.3em' fill='%23999999' font-size='14' font-family='sans-serif'%3ENo Image%3C/text%3E%3C/svg%3E";
-
 export default function ProductCard({ product }: { product: Product }) {
-  const img = product.image && product.image.length > 0 ? product.image : DEFAULT_IMG;
   const tagClass = product.tag ? tagStyles[product.tag] || "bg-bg-primary text-text-secondary" : "";
   const hasComponents = !!productComponents[product.id];
 
   return (
     <Link href={`/product/${product.id}`}
-      className="group bg-bg-card rounded-2xl overflow-hidden transition-transform hover:-translate-y-1">
-      <div className="aspect-[4/3] bg-bg-card p-8 flex items-center justify-center relative overflow-hidden">
-        <img className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
-          src={img} alt={product.name} loading="lazy" />
+      className="group flex min-w-0 flex-col bg-bg-card rounded-2xl overflow-hidden transition-transform hover:-translate-y-1">
+      <div className="aspect-[4/3] bg-bg-card p-8 flex shrink-0 items-center justify-center relative overflow-hidden">
+        <ProductImage product={product} decorative className="motion-safe:group-hover:scale-105 transition-transform duration-500" />
         {product.tag && (
           <div className={`absolute top-4 left-4 px-3 py-1 text-[10px] font-medium rounded-md ${tagClass}`}>
             {product.tag}
@@ -35,10 +32,10 @@ export default function ProductCard({ product }: { product: Product }) {
           </div>
         )}
       </div>
-      <div className="p-6">
-        <h3 className="font-bold text-lg mb-1 text-text-primary">{product.name}</h3>
+      <div className="flex flex-1 flex-col px-4 pb-6 pt-3 xl:px-6">
+        <h3 className="break-keep text-balance [overflow-wrap:anywhere] font-bold text-base xl:text-lg mb-1 text-text-primary">{product.name}</h3>
         <p className="text-text-muted text-xs mb-4">{product.category}</p>
-        <div className="flex justify-between items-end">
+        <div className="mt-auto flex justify-between items-end">
           {product.priceDay === 0 ? (
             <span className="text-accent font-medium text-lg">무료</span>
           ) : (
@@ -49,13 +46,13 @@ export default function ProductCard({ product }: { product: Product }) {
                 <span className="text-[11px] text-text-muted">/ 24h</span>
               </div>
               <span className="text-[10px] font-medium text-accent">학생 할인가</span>
-              <div className="flex items-baseline gap-1 mt-0.5">
-                <span className="text-text-primary font-medium text-sm">{formatPrice(Math.round(product.priceDay * 0.8))}</span>
-                <span className="text-[10px] text-text-muted">사업자·프리랜서 할인가</span>
+              <div className="flex flex-wrap items-baseline gap-x-1 mt-0.5">
+                <span className="whitespace-nowrap text-text-primary font-medium text-sm">{formatPrice(Math.round(product.priceDay * 0.8))}</span>
+                <span className="whitespace-nowrap text-[10px] text-text-muted">사업자·프리랜서 할인가</span>
               </div>
             </div>
           )}
-          <div className="w-10 h-10 flex items-center justify-center bg-bg-primary hover:bg-accent hover:text-white transition-colors rounded-lg text-text-muted">
+          <div aria-hidden="true" className="flex h-10 w-10 shrink-0 lg:hidden xl:flex items-center justify-center bg-bg-primary hover:bg-accent hover:text-white transition-colors rounded-lg text-text-muted">
             <span className="material-symbols-outlined !text-lg">arrow_forward</span>
           </div>
         </div>
