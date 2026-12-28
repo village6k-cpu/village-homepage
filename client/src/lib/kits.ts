@@ -27,6 +27,8 @@ export function kitRows(items: Items) {
     if (!product) throw new Error("대여 목록 확인 필요 " + id);
     return { product, qty };
   });
+  const priority = (id: number) => [7,16,21,70,71,73,179].includes(id) ? 0 : [106,107,150].includes(id) ? 1 : 2;
+  rows.sort((a,b) => priority(a.product.id)-priority(b.product.id));
   return { rows, daily: rows.reduce((total, r) => total + r.product.priceDay * r.qty, 0) };
 }
 function kit(slug: string, title: string, brief: string, note: string, cover: number, items: Items) {

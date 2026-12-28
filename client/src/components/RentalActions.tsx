@@ -18,6 +18,7 @@ export default function RentalActions({ equipment, quote }: { equipment?: string
 
   return (
     <div data-rental-actions>
+      {equipment && referralCode && <p className="mb-2 break-keep text-sm text-text-secondary">아래 ‘문의 양식 복사’를 누르면 소개 코드가 함께 복사됩니다.</p>}
       {quote && <button type="button" onClick={copy} className="mb-2 flex w-full justify-center rounded-xl bg-tag-dark py-3.5 font-bold text-white">
         {status === "copied" ? "견적 복사 완료" : "견적 복사하기"}
       </button>}

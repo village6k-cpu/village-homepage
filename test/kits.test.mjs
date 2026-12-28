@@ -29,3 +29,7 @@ test("코드는 신규 고객이 선택한 경우에만 양식에 첨부", () =>
   assert.ok(quoteText(q,"문의").includes(q.referralCode));
   for(const change of [{referrer:true},{referral:false},{referralCode:"invalid"}]) assert.equal(cleanQuote({...q,...change}).referralCode,undefined);
 });
+test("카메라가 패키지 첫 줄에 보이며 카메라·짐벌·마이크 표지를 구분", () => {
+  assert.ok(kits.every(k=>[7,21,70,71,179].includes(k.rows[0].product.id)));
+  assert.equal(new Set(kits.map(k=>k.hero.id)).size,8);
+});
