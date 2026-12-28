@@ -19,6 +19,10 @@ test("배너 할인 예시와 수량, 장기 경계, 쿠폰 및 소개", () => {
     assert.equal(estimate({...q,days}).long,rate);
   const coupon = estimate({...q, coupon:10});
   assert.equal(coupon.net, 252000);
+  assert.equal(coupon.gross, 277200);
+  assert.equal(coupon.combinedGross, 263340);
+  assert.match(quoteText({...q, coupon:10}, "문의"),/277,200원[\s\S]*263,340원[\s\S]*확인 부탁드립니다/);
+  assert.equal(estimate(q).combinedGross, undefined);
   assert.match(coupon.labels,/별도 문의/);
   assert.equal(estimate({...q,items:{106:1},days:1}).gross,18290);
 });

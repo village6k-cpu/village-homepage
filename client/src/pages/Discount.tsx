@@ -39,7 +39,7 @@ export default function Discount() {
     const next = new Set(selEx);
     if (next.has(i)) next.delete(i);
     else {
-      next.clear();
+      if (i < 2) next.delete(1 - i);
       next.add(i);
     }
     setSelEx(next);
@@ -131,7 +131,7 @@ export default function Discount() {
         </Section>
 
         {/* 예시 */}
-        <Section num="EXAMPLE" numColor="text-orange-500" title="할인은 중복됩니다" sub="학생·사업자 할인에 장기 할인과 쿠폰 또는 소개 할인 적용">
+        <Section num="EXAMPLE" numColor="text-orange-500" title="할인은 중복됩니다" sub="학생·사업자 할인에 장기 할인과 쿠폰, 소개 할인 중복 적용">
           <CalcExample
             label="FX3 · 학생 + 10회 쿠폰"
             original={50000}
@@ -219,8 +219,8 @@ export default function Discount() {
             ))}
           </div>
 
-          {/* 추가 할인 (쿠폰 또는 소개 할인) */}
-          <div className="text-xs mb-1.5" style={{ color: "#999999" }}>추가 할인 (쿠폰 또는 소개 할인)</div>
+          {/* 추가 할인 (쿠폰 1장과 소개 할인 중복 선택 가능) */}
+          <div className="text-xs mb-1.5" style={{ color: "#999999" }}>추가 할인 (쿠폰 1장과 소개 할인 중복 선택 가능)</div>
           <div className="flex flex-wrap gap-1.5 mb-4">
             {EX.map((d, i) => (
               <button key={i} onClick={() => toggleEx(i)}
@@ -277,6 +277,9 @@ export default function Discount() {
           </div>
           {eq && <div className="mt-3 text-center">
             <p className="mb-3 text-xs text-text-secondary">1일 대여료 기준 · 부가세 별도</p>
+            {selEx.has(2) && selEx.size > 1 && <p className="mb-3 break-keep text-xs leading-relaxed text-text-secondary">
+              쿠폰과 소개 할인을 함께 적용한 예상 금액입니다. 최종 할인은 상담 시 확인해 주세요.
+            </p>}
             <Link href="/quote" className="block rounded-lg bg-tag-dark p-3 text-sm font-bold text-white" onClick={() => {
               const isEmpty = !Object.keys(quote.items).length;
               const settings = isEmpty ? {

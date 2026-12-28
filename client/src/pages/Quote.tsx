@@ -32,7 +32,7 @@ function EquipmentPicker() {
 
 export default function Quote() {
   const q = useQuote();
-  const { rows, daily, days, subtotal, net, gross, labels, long } = estimate(q);
+  const { rows, daily, days, subtotal, net, gross, combinedGross, labels, long } = estimate(q);
   const [scheduled, setScheduled] = useState(!!(q.start || q.end));
   const ready = scheduled ? !!(q.start && q.end && days) : !!days;
   const message = quoteText(q, inquiryHeading);
@@ -113,7 +113,7 @@ export default function Quote() {
             </fieldset>
             {q.referral && <p className="mt-2 text-xs leading-relaxed text-text-secondary">
               {q.referrer ? "신규 고객의 첫 대여가 확정되면 대여 한 건당 한 번씩 사용할 수 있어요." : "첫 예약 때 소개자 이름을 알려주세요."}
-              {!!q.coupon && <strong className="block">현재 견적에는 쿠폰만 반영했어요. 소개 할인 중복 여부는 상담 시 확인해 주세요.</strong>}
+              {!!q.coupon && <strong className="block">쿠폰을 적용한 금액과 소개 할인까지 적용한 금액을 함께 보여드려요. 최종 할인은 상담 시 확인해 주세요.</strong>}
             </p>}
           </>}
         </section>
@@ -125,8 +125,11 @@ export default function Quote() {
               <p className="mt-2 flex justify-between gap-2 text-sm text-text-secondary"><span>{labels}</span><span className="shrink-0">−{formatPrice(subtotal-net)}</span></p>
               <p className="mt-3 flex justify-between text-sm font-semibold"><span>할인 후 대여료</span>{formatPrice(net)}</p>
               <div className="mt-5 flex flex-wrap items-center justify-between gap-1 border-t border-divider pt-4">
-                <span className="text-sm font-bold">부가세 포함</span><strong className="text-2xl text-accent">{formatPrice(gross)}</strong>
+                <span className="text-sm font-bold">{combinedGross !== undefined ? "쿠폰 적용 · 부가세 포함" : "부가세 포함"}</span><strong className="text-2xl text-accent">{formatPrice(gross)}</strong>
               </div>
+              {combinedGross !== undefined && <p className="mt-2 flex flex-wrap justify-between gap-1 text-sm">
+                <span>소개 5%까지 적용 시 · 부가세 포함</span><strong>{formatPrice(combinedGross)}</strong>
+              </p>}
             </div>
             <p className="mt-2 break-keep text-xs leading-relaxed text-text-secondary">보유 수량과 할인 자격에 따라 달라질 수 있어요. 예약은 상담 후 확정됩니다.</p>
             <p className="mb-3 mt-6 break-keep text-sm">견적을 복사해 카톡에 붙여넣고{scheduled ? " 보내주세요." : " 일정을 적어 보내주세요."}</p>

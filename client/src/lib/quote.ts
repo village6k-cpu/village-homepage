@@ -60,8 +60,10 @@ export function estimate(q: Quote) {
   const amount = subtotal * (100 - q.base) * (100 - long) * (100 - extra) / 1e6;
   const net = Math.round(amount);
   // 부가세 10%를 더한 뒤 10원 단위로 올림한다. 부동소수점 오차는 미리 제거한다.
-  const gross = Math.ceil(Number((amount * 1.1).toFixed(6)) / 10) * 10;
-  return { rows, daily, days, long, subtotal, labels, net, gross };
+  const withVat = (value: number) => Math.ceil(Number((value * 1.1).toFixed(6)) / 10) * 10;
+  const gross = withVat(amount);
+  const combinedGross = q.referral && q.coupon ? withVat(amount * 0.95) : undefined;
+  return { rows, daily, days, long, subtotal, labels, net, gross, combinedGross };
 }
 
 export function quoteText(q: Quote, heading: string) {
@@ -73,7 +75,11 @@ export function quoteText(q: Quote, heading: string) {
     "대여 시작 일시: " + q.start.replace("T"," "), "반납 일시: " + q.end.replace("T"," "),
     "대여 기간: " + result.days + "일", "할인 구분: " + result.labels,
     ...(q.referral ? [q.referrer ? "신규 고객을 소개했습니다. 소개자 할인 확인 부탁드립니다." : "소개받은 신규 고객입니다. 소개자 성함: "] : []),
-    "예상 결제액(부가세 포함): " + formatPrice(result.gross),
+    ...(result.combinedGross !== undefined ? [
+      "쿠폰 반영 예상액(부가세 포함): " + formatPrice(result.gross),
+      "소개 5%까지 적용 시 예상액(부가세 포함): " + formatPrice(result.combinedGross),
+      "쿠폰과 소개 할인을 함께 적용할 수 있는지 확인 부탁드립니다.",
+    ] : ["예상 결제액(부가세 포함): " + formatPrice(result.gross)]),
     "예약자명 / 연락처: ",
     "예약 가능 여부와 최종 견적을 부탁드립니다.",
   ].join("\n");
