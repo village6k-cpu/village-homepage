@@ -1,4 +1,6 @@
 // VILLAGE — 장비 상세 페이지 (구성품 표시)
+import QuoteButton from "@/components/QuoteButton";
+import { camcorders, includedKit } from "@/lib/camcorders";
 import ProductImage from "@/components/ProductImage";
 import { useEffect } from "react";
 import { useParams, Link } from "wouter";
@@ -45,6 +47,7 @@ export default function ProductDetail() {
 
   const components = productComponents[id] || [];
   const [title, included] = splitProductTitle(product.name);
+  const cam = camcorders.find(c => c.id === product.id);
   const discountPrice = Math.round(product.priceDay * 0.7);
   const tagClass = product.tag ? tagStyles[product.tag] || "" : "";
   const noticeVariant = [69, 92, 106, 107].includes(id) ? "gm-zoom" : "default";
@@ -67,7 +70,7 @@ export default function ProductDetail() {
           <nav className="flex items-center gap-2 text-sm text-text-muted">
             <Link href="/" className="hover:text-accent transition-colors">홈</Link>
             <span>/</span>
-            <Link href="/" className="hover:text-accent transition-colors">장비 목록</Link>
+            <Link href="/#products" className="hover:text-accent transition-colors">장비 목록</Link>
             <span>/</span>
             <span className="text-text-primary font-medium truncate max-w-[200px]">{product.name}</span>
           </nav>
@@ -96,6 +99,15 @@ export default function ProductDetail() {
                 {included && <span className="mt-1 block text-base font-medium text-text-secondary"> {included}</span>}
               </h1>
 
+              {cam && <div className="mb-4 text-sm">
+                <p className="font-semibold">{cam.feature}</p>
+                <p className="mt-1">24시간 기본 대여료 {formatPrice(product.priceDay)} · 부가세 별도</p>
+                <Link href="/camcorder" className="mt-2 inline-block text-accent hover:underline">AX-700 · AX43A · Z90 비교하기 →</Link>
+              </div>}
+              {(id === 9 || id === 13) && <Link href={id === 9 ? "/product/13" : "/product/9"}
+                className="mb-4 text-sm font-semibold text-accent hover:underline">
+                {id === 9 ? "BURANO 풀세트 보기 →" : "BURANO 베이직 세트 보기 →"}
+              </Link>}
               {/* 가격 */}
               <div className="mb-6">
                 {product.priceDay === 0 ? (
@@ -140,7 +152,7 @@ export default function ProductDetail() {
                 {(product.category === "카메라" || product.category === "카메라 풀세트") && (
                   <div className="flex items-center gap-2 text-sm">
                     <span className="text-accent">✓</span>
-                    <span className="text-text-secondary">배터리 + SD카드 무료 포함</span>
+                    <span className="text-text-secondary">{cam ? includedKit : "배터리 + SD카드 무료 포함"}</span>
                   </div>
                 )}
                 {isFullSet && (
@@ -159,6 +171,9 @@ export default function ProductDetail() {
                 </div>
               </div>
 
+              {product.tag !== "입고예정" && <div className="mb-2 rounded-xl border border-divider bg-white py-0.5">
+                <QuoteButton product={product} />
+              </div>}
               <RentalActions key={product.id} equipment={product.name} />
 
               <Link

@@ -11,10 +11,12 @@ type Props = {
 
 export default function ProductImage({ product, className = "", eager, decorative }: Props) {
   const loading = eager ? "eager" : "lazy";
+  // 기존 캠코더 PNG 안쪽의 큰 여백을 표시 영역에서만 제외한다.
+  const scale = product.id === 16 ? "scale-[2.55]" : product.id === 7 ? "scale-[1.75]" : "";
   return (
-    <span className={`flex h-full w-full items-center justify-center ${className}`}>
+    <span className={`flex h-full w-full items-center justify-center ${scale ? "overflow-hidden" : ""} ${className}`}>
       <img src={product.image || DEFAULT_IMG} alt={decorative ? "" : product.name} loading={loading}
-        className={`h-full object-contain ${product.lensImage ? "w-1/2" : "w-full"}`} />
+        className={`h-full object-contain ${scale} ${product.lensImage ? "w-1/2" : "w-full"}`} />
       {product.lensImage && (
         <img src={product.lensImage} alt="" loading={loading} className="h-full w-1/2 object-contain" />
       )}

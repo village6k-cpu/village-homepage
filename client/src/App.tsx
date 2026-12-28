@@ -6,6 +6,8 @@ import NotFound from "@/pages/NotFound";
 import { Route, Switch, useLocation } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
+import Quote from "./pages/Quote";
+import Camcorder from "./pages/Camcorder";
 import Home from "./pages/Home";
 import Discount from "./pages/Discount";
 import Guide from "./pages/Guide";
@@ -22,6 +24,11 @@ import Terms from "./pages/Terms";
 function ScrollToTop() {
   const [location] = useLocation();
   const previous = useRef(location);
+  useEffect(() => {
+    if (location.startsWith("/product/")) return;
+    document.title = location === "/camcorder" ? "소니 4K 캠코더 대여 | 홍대 카메라빌리지" :
+      location === "/quote" ? "내 견적 | 홍대 카메라빌리지" : "빌리지 VILLAGE | 홍대 카메라·영상장비 렌탈";
+  }, [location]);
   useEffect(() => {
     if (location !== previous.current) trackPage();
     previous.current = location;
@@ -41,6 +48,8 @@ function Router() {
       <Switch>
         <Route path="/" component={Home} />
         <Route path="/product/:id" component={ProductDetail} />
+        <Route path="/quote" component={Quote} />
+        <Route path="/camcorder" component={Camcorder} />
         <Route path="/discount" component={Discount} />
         <Route path="/guide" component={Guide} />
         <Route path="/guide/:slug" component={FieldGuideDetail} />

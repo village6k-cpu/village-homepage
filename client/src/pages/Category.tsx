@@ -42,6 +42,7 @@ export default function Category() {
               <p className="text-sm text-text-muted mt-4">{filtered.length}개 장비</p>
             </div>
             <div className="flex flex-wrap gap-2 text-sm">
+              {decoded === "카메라" && <Link href="/camcorder" className="px-5 py-2 rounded-lg border border-divider text-text-primary hover:border-text-primary">캠코더 비교</Link>}
               {categories.map((cat) => (
                 <Link key={cat} href={`/equipment/${encodeURIComponent(cat)}`}
                   className={`px-5 py-2 rounded-lg transition-colors ${

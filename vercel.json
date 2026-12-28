@@ -1,5 +1,18 @@
 {
   "buildCommand": "npx vite build",
   "outputDirectory": "dist",
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "rewrites": [
+    {
+      "source": "/product/:id([0-9]+)",
+      "destination": "/product/:id.html"
+    },
+    {
+      "source": "/camcorder",
+      "destination": "/camcorder.html"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
 }

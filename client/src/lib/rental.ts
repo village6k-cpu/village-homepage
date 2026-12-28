@@ -20,12 +20,32 @@ export function findEquipment(text: string) {
 const params = new URLSearchParams(window.location.search);
 const campaign = params.get("utm_campaign") || "";
 const paid = params.get("utm_source") === "naver" && params.get("utm_medium") === "cpc";
-const source = paid && ["model", "local", "category", "competitor"].includes(campaign)
-  ? campaign : paid ? "naver" : "web";
+const campaigns = ["model", "local", "category", "competitor"];
+const adCodes = new Set(["ax700", "ax43a", "z90", "camcorder", "fx3_body", "fx3_full", "fx6", "a7s3",
+  "a7m5", "a7m4", "gm2470", "gm70200", "uwpd21", "rs4pro", "insta360x5", "fx30", "burano", "fx9", "a7c2", "r6m2", "rf100500", "lens", "audio", "light", "fullset", "tripod", "gimbal", "sony_lens"]);
+const code = (params.get("utm_content") || "").replace(/_v[0-9]+$/, "");
+let source = paid ? (campaigns.includes(campaign) ? campaign : "naver") : "web";
+let modelCode = paid && adCodes.has(code) ? code : "";
+// 같은 탭에서 새로고침해도 광고 출처를 유지하되 검색어나 임의의 링크 값은 보관하지 않는다.
+try {
+  const key = "village-ad-source";
+  if (paid) window.sessionStorage.setItem(key, JSON.stringify({source, modelCode, time: Date.now()}));
+  else if (params.has("utm_source") || document.referrer && new URL(document.referrer).origin !== window.location.origin) {
+    window.sessionStorage.removeItem(key);
+  } else {
+    const saved = JSON.parse(window.sessionStorage.getItem(key) || "null");
+    if (saved && Date.now() - saved.time < 1800000 && [...campaigns, "naver"].includes(saved.source)) {
+      source = saved.source;
+      modelCode = adCodes.has(saved.modelCode) ? saved.modelCode : "";
+    }
+  }
+} catch { /* 저장소 접근이 제한된 경우 현재 페이지 기준으로만 분류 */ }
+export const inquiryHeading = source === "web" ? "[홈페이지 대여 문의]" :
+  "[네이버 광고 대여 문의 / " + source + (modelCode ? " / " + modelCode : "") + "]";
 
 export function inquiryTemplate(name: string) {
   return [
-    source === "web" ? "[홈페이지 대여 문의]" : "[네이버 광고 대여 문의 / " + source + "]",
+    inquiryHeading,
     "장비 및 수량: " + name + " × 1",
     "대여 시작 일시: ",
     "반납 일시: ",
@@ -64,8 +84,9 @@ export function trackPage() {
   measure(analyticsId, () => window.wcs_do?.());
 }
 
-export function trackAction(action: "ChatClick" | "FriendClick" | "TemplateCopy" | "PhoneClick") {
+export function trackAction(action: "ChatClick" | "FriendClick" | "TemplateCopy" | "PhoneClick" | "QuoteAdd" | "QuoteCopy") {
   measure(analyticsId, wcs => wcs.event(action, source));
+  if (modelCode) measure(analyticsId, wcs => wcs.event("Model" + action, modelCode));
   if (action === "ChatClick") measure(adsId, wcs => wcs.trans({ type: "lead" }));
 }
 

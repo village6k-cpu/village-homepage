@@ -1,0 +1,97 @@
+import { useSyncExternalStore } from "react";
+import { formatPrice, products, type Product } from "./products";
+
+export type Quote = {
+  items: Record<number, number>;
+  days: number;
+  base: number;
+  coupon: number;
+  referral: boolean;
+  start: string;
+  end: string;
+};
+export const emptyQuote: Quote = { items: {}, days: 1, base: 0, coupon: 0, referral: false, start: "", end: "" };
+export const rentalTerms = [
+  { days: 1, label: "1일", rate: 0 }, { days: 2, label: "2일", rate: 10 },
+  { days: 3, label: "3~5일", rate: 20 }, { days: 6, label: "6~9일", rate: 35 },
+  { days: 10, label: "10~14일", rate: 40 }, { days: 15, label: "15~19일", rate: 45 },
+  { days: 20, label: "20일 이상", rate: 50 },
+];
+
+const validDate = (date: unknown): date is string => typeof date === "string" &&
+  /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(date) && Number.isFinite(Date.parse(date + "+09:00"));
+const validCount = (n: number) => Number.isInteger(n) && n > 0 && n <= 999;
+export function cleanQuote(input: Partial<Quote> | null): Quote {
+  const items: Quote["items"] = {};
+  for (const p of products) {
+    const qty = input?.items?.[p.id] ?? 0;
+    if (p.tag !== "입고예정" && validCount(qty)) items[p.id] = qty;
+  }
+  const { days = 1, base = 0, coupon = 0, referral, start, end } = input ?? {};
+  return {
+    items, days: validCount(days) ? days : 1, base: [20,30].includes(base) ? base : 0,
+    coupon: [5,10].includes(coupon) ? coupon : 0, referral: referral === true,
+    start: validDate(start) ? start : "", end: validDate(end) ? end : "",
+  };
+}
+
+// 계약서의 calcRentalDays 및 applyContractPaymentFormula_와 동일한 일수·세금·절상 기준
+export function rentalDays(start: string, end: string) {
+  if (!validDate(start) || !validDate(end)) return 0;
+  const hours = (Date.parse(end + "+09:00") - Date.parse(start + "+09:00")) / 3600000;
+  return hours > 0 ? Math.max(1, Math.ceil((hours - 3) / 24)) : 0;
+}
+
+export function estimate(q: Quote) {
+  const days = q.start || q.end ? rentalDays(q.start, q.end) : q.days;
+  const long = rentalTerms.filter(t => days >= t.days).at(-1)?.rate ?? 0;
+  const labels = [
+    q.base === 30 ? "학생 30%" : q.base === 20 ? "개인사업자·프리랜서 20%" : "일반",
+    long && "장기 " + long + "%", q.coupon && (q.coupon === 5 ? "3회 쿠폰 5%" : "10회 쿠폰 10%"),
+    q.referral && (q.coupon ? "소개 할인 별도 문의" : "소개 5%"),
+  ].filter(Boolean).join(" · ");
+  const rows = products.filter(p => q.items[p.id]).map(p => ({ product: p, qty: q.items[p.id] }));
+  const daily = rows.reduce((sum, r) => sum + r.product.priceDay * r.qty, 0);
+  const subtotal = daily * days;
+  // 계약서의 쿠폰/소개 할인 칸은 하나이므로 동시 요청 시 쿠폰만 견적에 반영한다.
+  const extra = q.coupon || (q.referral ? 5 : 0);
+  const amount = subtotal * (100 - q.base) * (100 - long) * (100 - extra) / 1e6;
+  const net = Math.round(amount);
+  // 부가세 10%를 더한 뒤 10원 단위로 올림한다. 부동소수점 오차는 미리 제거한다.
+  const gross = Math.ceil(Number((amount * 1.1).toFixed(6)) / 10) * 10;
+  return { rows, daily, days, long, subtotal, labels, net, gross };
+}
+
+export function quoteText(q: Quote, heading: string) {
+  const result = estimate(q);
+  if (!result.days || !result.rows.length) return "";
+  return [
+    heading,
+    ...result.rows.map(({product, qty}) => "· " + product.name + " × " + qty),
+    "대여 시작 일시: " + q.start.replace("T"," "), "반납 일시: " + q.end.replace("T"," "),
+    "대여 기간: " + result.days + "일", "할인 구분: " + result.labels,
+    "예상 결제액(부가세 포함): " + formatPrice(result.gross),
+    "예약자명 / 연락처: ",
+    "예약 가능 여부와 최종 견적을 부탁드립니다.",
+  ].join("\n");
+}
+
+const key = "village-quote-v1";
+let current = emptyQuote;
+try { current = cleanQuote(JSON.parse(window.sessionStorage.getItem(key) || "null")); } catch { /* 탭 저장 제한 */ }
+const listeners = new Set<() => void>();
+function subscribe(callback: () => void) {
+  listeners.add(callback);
+  return () => { listeners.delete(callback); };
+}
+export function useQuote() {
+  return useSyncExternalStore(subscribe, () => current, () => emptyQuote);
+}
+export function updateQuote(change: Partial<Quote>) {
+  current = cleanQuote({ ...current, ...change });
+  try { window.sessionStorage.setItem(key, JSON.stringify(current)); } catch { /* 현재 화면에서는 계속 사용 */ }
+  listeners.forEach(cb => cb());
+}
+export function setQuantity(product: Product, qty: number) {
+  updateQuote({ items: { ...current.items, [product.id]: qty } });
+}

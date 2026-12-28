@@ -1,4 +1,5 @@
 // VILLAGE — Product Card (플랫 디자인, 코랄 accent)
+import QuoteButton from "./QuoteButton";
 import ProductImage from "./ProductImage";
 import { Link } from "wouter";
 import { Product, formatPrice, splitProductTitle } from "@/lib/products";
@@ -17,8 +18,9 @@ export default function ProductCard({ product }: { product: Product }) {
   const hasComponents = !!productComponents[product.id];
 
   return (
+    <div className="flex min-w-0 flex-col bg-bg-card rounded-2xl overflow-hidden transition-transform hover:-translate-y-1">
     <Link href={`/product/${product.id}`}
-      className="group flex min-w-0 flex-col bg-bg-card rounded-2xl overflow-hidden transition-transform hover:-translate-y-1">
+      className="group flex flex-1 min-w-0 flex-col">
       <div className="aspect-[4/3] bg-bg-card p-8 flex shrink-0 items-center justify-center relative overflow-hidden">
         <ProductImage product={product} decorative className="motion-safe:group-hover:scale-105 transition-transform duration-500" />
         {product.tag && (
@@ -33,7 +35,7 @@ export default function ProductCard({ product }: { product: Product }) {
           </div>
         )}
       </div>
-      <div className="flex flex-1 flex-col px-4 pb-6 pt-3 xl:px-6">
+      <div className="flex flex-1 flex-col px-4 pb-4 pt-3 xl:px-6">
         <h3 className="break-keep text-balance [overflow-wrap:anywhere] font-bold text-base xl:text-lg mb-1 text-text-primary">
           {title}
           {included && <span className="mt-1 block text-xs font-medium text-text-secondary"> {included}</span>}
@@ -62,5 +64,7 @@ export default function ProductCard({ product }: { product: Product }) {
         </div>
       </div>
     </Link>
+    {product.tag !== "입고예정" && <div className="mx-4 border-t border-divider py-1 xl:mx-6"><QuoteButton product={product} /></div>}
+    </div>
   );
 }

@@ -1,10 +1,17 @@
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import path from "node:path";
+import { writeLandingPages } from "./landingPages";
 import { defineConfig } from "vite";
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), {
+    name: "village-landing-pages",
+    apply: "build",
+    writeBundle(options) {
+      if (options.dir) writeLandingPages(options.dir);
+    },
+  }],
   resolve: {
     alias: {
       "@": path.resolve(import.meta.dirname, "client", "src"),

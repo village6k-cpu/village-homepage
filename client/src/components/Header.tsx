@@ -1,11 +1,14 @@
 // VILLAGE — Header (Pretendard + 코랄 accent)
 import { useState, useRef, useEffect } from "react";
 import { Link, useLocation } from "wouter";
+import { ClipboardList } from "lucide-react";
+import { useQuote } from "@/lib/quote";
 import ProductImage from "./ProductImage";
 import { categories, formatPrice } from "@/lib/products";
 import { findEquipment, inquiryUrl } from "@/lib/rental";
 
 export default function Header() {
+  const count = Object.keys(useQuote().items).length;
   const [mobileOpen, setMobileOpen] = useState(false);
   const [equipOpen, setEquipOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -61,7 +64,7 @@ export default function Header() {
       if (location === "/") {
         document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
       } else {
-        window.location.href = href;
+        setLocation(href);
       }
     }
   };
@@ -136,7 +139,12 @@ export default function Header() {
         </div>
 
         {/* Right side: search + CTA */}
-        <div className="flex items-center gap-1.5 sm:gap-4">
+        <div className="flex items-center gap-0.5 min-[360px]:gap-1.5 sm:gap-4">
+          <Link href="/quote" onClick={() => setMobileOpen(false)} aria-label={"내 견적 " + count + "종"}
+            className="relative inline-flex h-10 min-w-9 items-center justify-center gap-1.5 text-sm font-medium hover:text-accent">
+            <ClipboardList size={19} strokeWidth={1.8} /><span className="hidden lg:block">내 견적</span>
+            {count > 0 && <span className="absolute right-0 top-0 min-w-4 rounded-full bg-accent px-1 text-center text-[10px] leading-4 text-white lg:static">{count}</span>}
+          </Link>
           {/* Desktop search */}
           <div className="hidden lg:block relative" ref={searchRef}>
             <div className="flex items-center gap-2 bg-bg-primary border border-divider rounded-lg transition-[width]"
@@ -292,7 +300,7 @@ export default function Header() {
     </nav>
 
     {/* 모바일 플로팅 카카오톡 버튼 */}
-    {showFloatingChat && !mobileOpen && <a href={inquiryUrl} target="_blank" rel="noopener noreferrer"
+    {location !== "/quote" && showFloatingChat && !mobileOpen && <a href={inquiryUrl} target="_blank" rel="noopener noreferrer"
       className="sm:hidden fixed bottom-6 right-5 z-50 w-14 h-14 rounded-full bg-[#FAE100] flex items-center justify-center shadow-lg hover:bg-[#E6D000] transition-colors active:scale-95"
       aria-label="카톡 견적 문의">
       <svg width="28" height="28" viewBox="0 0 24 24" fill="#3C1E1E">
