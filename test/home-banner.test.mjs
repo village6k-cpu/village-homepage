@@ -33,3 +33,8 @@ test("할인 뒤에 풀세트·FX3·부라노 배너가 이어지고 카톡과 �
   assert.ok(html.indexOf("많이 찾는 카메라") > html.indexOf(banner) + banner.length);
   assert.ok(html.includes("/images/products/a7s3-body.png"));
 });
+
+test("첫 배너에서 소개받은 고객의 1회 제한과 소개자의 반복 혜택을 구분한다", () => {
+  assert.ok(panels[0].includes("소개받은 신규 고객은 첫 대여 1회만 5% 할인"));
+  assert.ok(panels[0].includes("소개한 분은 신규 고객을 소개할 때마다 5% 할인"));
+});

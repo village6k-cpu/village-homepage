@@ -34,7 +34,7 @@ export default function DiscountHighlight() {
           <div className="bg-surface-container-low p-8 border-t-4 border-emerald-500 rounded-sm">
             <span className="text-emerald-500 text-xs font-bold font-label tracking-widest uppercase mb-4 block">Referral</span>
             <h3 className="text-2xl font-black mb-2">소개 리워드</h3>
-            <p className="text-on-surface-variant text-sm">추천인/피추천인 모두 +5% 적립</p>
+            <p className="text-on-surface-variant text-sm">소개받은 신규 고객은 첫 대여 1회만 5% 할인<br />소개한 분은 신규 고객을 소개할 때마다 5% 할인</p>
           </div>
           <div className="bg-surface-container-low p-8 border-t-4 border-purple-500 rounded-sm">
             <span className="text-purple-500 text-xs font-bold font-label tracking-widest uppercase mb-4 block">Custom</span>

@@ -5,6 +5,7 @@
 import { useState } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { newCustomerBenefit, referrerBenefit, referralDetails } from "@/lib/referral";
 import { products, categories } from "@/lib/products";
 import { rentalTerms, updateQuote, useQuote } from "@/lib/quote";
 import { inquiryUrl, trackAction } from "@/lib/rental";
@@ -31,6 +32,7 @@ export default function Discount() {
   const [selEq, setSelEq] = useState<number | null>(null);
   const [selBase, setSelBase] = useState<number | null>(null);
   const [selLt, setSelLt] = useState<number | null>(null);
+  const [referrer, setReferrer] = useState(false);
   const [selEx, setSelEx] = useState<Set<number>>(new Set());
 
   const toggleEx = (i: number) => {
@@ -111,12 +113,12 @@ export default function Discount() {
         </Section>
 
         {/* 04 소개 */}
-        <Section num="04" numColor="text-emerald-500" title="소개 리워드" sub="소개하면 둘 다 할인">
+        <Section num="04" numColor="text-emerald-500" title="소개 할인 5%" sub="소개받은 분과 소개한 분의 할인 횟수가 달라요.">
           <div className="grid grid-cols-2 gap-3 mb-3">
-            <StatCard label="소개한 사람" value="+5%" color="#22C55E" />
-            <StatCard label="소개받은 사람" value="+5%" color="#22C55E" />
+            <StatCard label="소개받은 신규 고객" value="5%" color="#22C55E" note="첫 대여 1회만" />
+            <StatCard label="소개한 분" value="5%" color="#22C55E" note="신규 고객을 소개할 때마다" />
           </div>
-          <AccentBox color="green" title="기본 할인과 중복 적용" desc="횟수 제한 없음 · 예약 시 소개자 이름만 알려주세요" />
+          <AccentBox color="green" title="기본 할인과 중복 적용" desc={referralDetails} />
         </Section>
 
         {/* 05 히든 할인 */}
@@ -232,6 +234,17 @@ export default function Discount() {
             ))}
           </div>
 
+          {selEx.has(2) && <fieldset className="mb-3 space-y-2 text-sm text-text-secondary">
+            <legend className="sr-only">소개 할인 대상</legend>
+            {[newCustomerBenefit, referrerBenefit].map((text, i) => (
+              <label key={text} className="flex items-center gap-2 break-keep">
+                <input type="radio" name="referral" className="h-4 w-4 shrink-0 accent-accent"
+                  checked={referrer === (i === 1)} onChange={() => setReferrer(i === 1)} />
+                {text}
+              </label>
+            ))}
+          </fieldset>}
+
           {/* 결과 카드 — 가운데 정렬 + 큰 가격 강조 */}
           <div className="rounded-lg p-5 text-center mt-4 min-h-[80px] bg-white border border-divider">
             {eq ? (
@@ -269,7 +282,7 @@ export default function Discount() {
               const settings = isEmpty ? {
                 days: rentalTerms[selLt ?? 0].days, start: "", end: "",
                 base: Math.round(BD[selBase ?? 2].r * 100),
-                coupon: selEx.has(0) ? 5 : selEx.has(1) ? 10 : 0, referral: selEx.has(2),
+                coupon: selEx.has(0) ? 5 : selEx.has(1) ? 10 : 0, referral: selEx.has(2), referrer: selEx.has(2) && referrer,
               } : {};
               if (!quote.items[eq.id]) {
                 updateQuote({ ...settings, items: { ...quote.items, [eq.id]: 1 } });
@@ -331,7 +344,7 @@ function StatCard({ label, value, color, note, small }: { label: string; value: 
     <div className="bg-white border border-divider rounded-lg p-4 text-center">
       <div className="text-xs mb-1.5 text-text-muted">{label}</div>
       <div className={`font-bold font-headline tracking-tight ${small ? "text-xl" : "text-3xl"}`} style={{ color }}>{value}</div>
-      {note && <div className="text-[11px] mt-1.5 text-text-muted">{note}</div>}
+      {note && <div className="break-keep text-xs mt-1.5 text-text-secondary">{note}</div>}
     </div>
   );
 }

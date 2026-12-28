@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { Link } from "wouter";
 import { friendUrl, inquiryUrl } from "@/lib/rental";
+import { newCustomerBenefit, referrerBenefit } from "@/lib/referral";
 import { formatPrice } from "@/lib/products";
 
 const slides = [
@@ -261,6 +262,11 @@ export default function HeroBanner() {
                           </span>
                         ))}
                       </div>
+                      {index === 0 && (
+                        <p className="mb-2 text-xs font-medium leading-relaxed text-white/90 sm:text-sm">
+                          {newCustomerBenefit}<br />{referrerBenefit}
+                        </p>
+                      )}
                       {slide.notice && <p className="mb-1 text-xs leading-relaxed text-white/75 sm:text-sm">{slide.notice}</p>}
                       <p className="text-xs leading-relaxed text-white/75 sm:text-sm">{slide.bottomNote}</p>
                       {index === 0 && (

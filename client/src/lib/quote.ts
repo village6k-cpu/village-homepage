@@ -7,6 +7,7 @@ export type Quote = {
   base: number;
   coupon: number;
   referral: boolean;
+  referrer?: boolean;
   start: string;
   end: string;
 };
@@ -31,6 +32,7 @@ export function cleanQuote(input: Partial<Quote> | null): Quote {
   return {
     items, days: validCount(days) ? days : 1, base: [20,30].includes(base) ? base : 0,
     coupon: [5,10].includes(coupon) ? coupon : 0, referral: referral === true,
+    ...(referral === true && input?.referrer === true ? {referrer:true} : {}),
     start: validDate(start) ? start : "", end: validDate(end) ? end : "",
   };
 }
@@ -70,6 +72,7 @@ export function quoteText(q: Quote, heading: string) {
     ...result.rows.map(({product, qty}) => "· " + product.name + " × " + qty),
     "대여 시작 일시: " + q.start.replace("T"," "), "반납 일시: " + q.end.replace("T"," "),
     "대여 기간: " + result.days + "일", "할인 구분: " + result.labels,
+    ...(q.referral ? [q.referrer ? "신규 고객을 소개했습니다. 소개자 할인 확인 부탁드립니다." : "소개받은 신규 고객입니다. 소개자 성함: "] : []),
     "예상 결제액(부가세 포함): " + formatPrice(result.gross),
     "예약자명 / 연락처: ",
     "예약 가능 여부와 최종 견적을 부탁드립니다.",

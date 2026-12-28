@@ -5,6 +5,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ProductImage from "@/components/ProductImage";
 import RentalActions from "@/components/RentalActions";
+import { newCustomerBenefit, referrerBenefit } from "@/lib/referral";
 import { formatPrice, splitProductTitle } from "@/lib/products";
 import { findEquipment, inquiryHeading, trackAction } from "@/lib/rental";
 import { estimate, quoteText, setQuantity, updateQuote, useQuote } from "@/lib/quote";
@@ -100,11 +101,18 @@ export default function Quote() {
                 <option value="0">쿠폰 없음</option><option value="5">3회 쿠폰 5%</option><option value="10">10회 쿠폰 10%</option>
               </select>
             </div>
-            <label className="mt-4 flex items-center gap-2 text-sm">
-              <input type="checkbox" className="h-4 w-4 accent-accent" checked={q.referral} onChange={e=>updateQuote({referral:e.target.checked})}/>
-              소개 할인 5% <span className="text-xs text-text-secondary">예약 시 소개자 이름을 알려주세요.</span>
-            </label>
-            {q.referral && <p className="mt-2 text-xs leading-relaxed text-text-secondary">소개받은 분은 첫 대여 때, 소개한 분은 그 예약이 확정된 후 적용됩니다.
+            <fieldset className="mt-5 space-y-2.5 text-sm">
+              <legend className="mb-2 font-semibold">소개 할인 5%</legend>
+              {(["none", "received", "referred"] as const).map((kind, i) =>
+                <label key={kind} className="flex items-center gap-2 break-keep">
+                  <input type="radio" name="referral" className="h-4 w-4 shrink-0 accent-accent"
+                    checked={kind === (q.referral ? q.referrer ? "referred" : "received" : "none")}
+                    onChange={() => updateQuote({ referral: kind !== "none", referrer: kind === "referred" })} />
+                  {["해당 없음", newCustomerBenefit, referrerBenefit][i]}
+                </label>)}
+            </fieldset>
+            {q.referral && <p className="mt-2 text-xs leading-relaxed text-text-secondary">
+              {q.referrer ? "신규 고객의 첫 대여가 확정되면 대여 한 건당 한 번씩 사용할 수 있어요." : "첫 예약 때 소개자 이름을 알려주세요."}
               {!!q.coupon && <strong className="block">현재 견적에는 쿠폰만 반영했어요. 소개 할인 중복 여부는 상담 시 확인해 주세요.</strong>}
             </p>}
           </>}

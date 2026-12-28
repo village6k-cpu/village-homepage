@@ -52,3 +52,13 @@ test("광고 출처 및 허용한 장비 코드만 유지", async () => {
   const c = await import("../client/src/lib/rental.ts?other");
   assert.doesNotMatch(c.inquiryHeading,/arbitrary/);
 });
+
+test("소개받은 고객과 소개한 분을 문의 문구로 구분하되 각각 한 건에 5%만 계산", () => {
+  const first = cleanQuote({...emptyQuote,items:{21:1},referral:true});
+  const returning = cleanQuote({...first,referrer:true});
+  assert.equal(estimate(first).net,28500);
+  assert.equal(estimate(returning).net,28500);
+  assert.match(quoteText(first,"문의"), /소개받은 신규 고객/);
+  assert.match(quoteText(returning,"문의"), /신규 고객을 소개했습니다/);
+  assert.doesNotMatch(quoteText(returning,"문의"),/소개자 성함/);
+});
