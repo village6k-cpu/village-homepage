@@ -102,6 +102,7 @@ export default function Header() {
                     className="block px-5 py-2.5 text-sm text-text-secondary hover:bg-bg-primary hover:text-text-primary transition-colors font-medium">
                     전체 장비
                   </Link>
+                  <Link href="/packages" onClick={() => setEquipOpen(false)} className="block px-5 py-2.5 text-sm font-medium hover:text-accent">촬영별 패키지</Link>
                   <div className="h-px bg-divider mx-3 my-1" />
                   {categories.map((cat) => (
                     <Link key={cat} href={`/equipment/${encodeURIComponent(cat)}`} onClick={() => setEquipOpen(false)}
@@ -261,6 +262,7 @@ export default function Header() {
             장비목록
           </button>
           <div className="pl-4 mb-2">
+            <Link href="/packages" onClick={() => setMobileOpen(false)} className="block py-2 text-sm font-semibold">촬영별 패키지</Link>
             {categories.map((cat) => (
               <Link key={cat} href={`/equipment/${encodeURIComponent(cat)}`} onClick={() => setMobileOpen(false)}
                 className="block text-sm py-2 text-text-muted hover:text-text-primary">

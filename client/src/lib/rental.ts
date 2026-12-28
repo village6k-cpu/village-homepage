@@ -72,7 +72,7 @@ declare global {
 }
 
 function measure(id: string, action: (wcs: NonNullable<Window["wcs"]>) => void) {
-  if (!window.wcs || !window.wcs_add || new URLSearchParams(location.search).has("q")) return;
+  if (location.pathname === '/invite' || location.pathname === '/rebook' || !window.wcs || !window.wcs_add || new URLSearchParams(location.search).has("q")) return;
   window.wcs_add.wa = id;
   try { action(window.wcs); }
   catch { /* 분석 장애가 예약을 막지 않도록 한다. */ }
@@ -84,14 +84,18 @@ export function trackPage() {
   measure(analyticsId, () => window.wcs_do?.());
 }
 
-export function trackAction(action: "ChatClick" | "FriendClick" | "TemplateCopy" | "PhoneClick" | "QuoteAdd" | "QuoteCopy") {
+export function trackAction(action: "ChatClick" | "FriendClick" | "TemplateCopy" | "PhoneClick" | "QuoteAdd" | "QuoteCopy" | "RepeatAdd" | "RelatedAdd" | "PackageAdd" | "InviteStart") {
   measure(analyticsId, wcs => wcs.event(action, source));
   if (modelCode) measure(analyticsId, wcs => wcs.event("Model" + action, modelCode));
   if (action === "ChatClick") measure(adsId, wcs => wcs.trans({ type: "lead" }));
 }
 
+let started = false;
 export function startMeasurement() {
+  if (started) return;
+  if (location.pathname === "/invite" || location.pathname === "/rebook") return;
   if (!["www.village6k.co.kr", "village6k.co.kr"].includes(location.hostname)) return;
+  started = true;
   window.wcs_add = { wa: adsId };
   const tag = document.createElement("script");
   tag.src = "https://wcs.naver.net/wcslog.js";

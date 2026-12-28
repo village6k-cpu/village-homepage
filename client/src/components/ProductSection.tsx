@@ -20,7 +20,9 @@ export default function ProductSection() {
         <div className="mb-10 md:mb-16">
           <div className="mb-6">
             <h2 className="text-xl min-[360px]:text-2xl md:text-3xl font-bold text-text-primary mb-3">빌리지 렌탈 장비 목록</h2>
-            <div className="accent-line" />
+            <div className="flex items-center justify-between gap-3"><div className="accent-line" />
+              <Link href="/packages" className="text-sm font-semibold hover:text-accent">촬영별 패키지 보기 →</Link>
+            </div>
           </div>
           <div className="flex overflow-x-auto no-scrollbar gap-2 text-sm pb-1 -mx-2 px-2">
             {tabs.map((tab) => (

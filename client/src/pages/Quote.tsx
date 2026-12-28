@@ -1,3 +1,4 @@
+import RelatedGear from "@/components/RelatedGear";
 import { useState } from "react";
 import { Link } from "wouter";
 import { Minus, Plus, X } from "lucide-react";
@@ -69,6 +70,8 @@ export default function Quote() {
             </div>
           </div>)}
           <EquipmentPicker />
+          <RelatedGear />
+          <Link href="/packages" className="text-sm underline underline-offset-4">촬영별 패키지 보기 →</Link>
           {!!rows.length && <>
             <div className="mb-3 mt-8 flex items-center justify-between">
               <h2 className="font-bold">대여 기간</h2>
@@ -112,7 +115,7 @@ export default function Quote() {
                 </label>)}
             </fieldset>
             {q.referral && <p className="mt-2 text-xs leading-relaxed text-text-secondary">
-              {q.referrer ? "신규 고객의 첫 대여가 확정되면 대여 한 건당 한 번씩 사용할 수 있어요." : "첫 예약 때 소개자 이름을 알려주세요."}
+              {q.referrer ? "신규 고객의 첫 대여가 확정되면 대여 한 건당 한 번씩 사용할 수 있어요." : q.referralCode ? "소개 코드 " + q.referralCode + " · 복사한 견적에 포함됩니다." : "첫 예약 때 소개자 이름을 알려주세요."}
               {!!q.coupon && <strong className="block">쿠폰을 적용한 금액과 소개 할인까지 적용한 금액을 함께 보여드려요. 최종 할인은 상담 시 확인해 주세요.</strong>}
             </p>}
           </>}

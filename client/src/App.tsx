@@ -1,4 +1,4 @@
-import { trackPage } from "@/lib/rental";
+import { startMeasurement, trackPage } from "@/lib/rental";
 import { useEffect, useRef } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -6,6 +6,8 @@ import NotFound from "@/pages/NotFound";
 import { Route, Switch, useLocation } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
+import Kits from "./pages/Kits";
+import { kits } from "./lib/kits";
 import Quote from "./pages/Quote";
 import Camcorder from "./pages/Camcorder";
 import Home from "./pages/Home";
@@ -26,11 +28,12 @@ function ScrollToTop() {
   const previous = useRef(location);
   useEffect(() => {
     if (location.startsWith("/product/")) return;
-    document.title = location === "/camcorder" ? "소니 4K 캠코더 대여 | 홍대 카메라빌리지" :
+    document.title = location.startsWith("/packages") ? (kits.find(k => location === "/packages/"+k.slug)?.title || "촬영별") + " 장비 패키지 | 홍대 카메라빌리지" :
+      location === "/camcorder" ? "소니 4K 캠코더 대여 | 홍대 카메라빌리지" :
       location === "/quote" ? "내 견적 | 홍대 카메라빌리지" : "빌리지 VILLAGE | 홍대 카메라·영상장비 렌탈";
   }, [location]);
   useEffect(() => {
-    if (location !== previous.current) trackPage();
+    if (location !== previous.current) { startMeasurement(); trackPage(); }
     previous.current = location;
     if (window.location.hash === "#products" && location === "/") {
       document.getElementById("products")?.scrollIntoView();
@@ -48,6 +51,10 @@ function Router() {
       <Switch>
         <Route path="/" component={Home} />
         <Route path="/product/:id" component={ProductDetail} />
+        <Route path="/packages" component={Kits} />
+        <Route path="/packages/:slug" component={Kits} />
+        <Route path="/invite" component={Kits} />
+        <Route path="/rebook" component={Kits} />
         <Route path="/quote" component={Quote} />
         <Route path="/camcorder" component={Camcorder} />
         <Route path="/discount" component={Discount} />

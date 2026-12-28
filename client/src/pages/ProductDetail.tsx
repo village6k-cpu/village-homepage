@@ -1,3 +1,4 @@
+import RelatedGear from "@/components/RelatedGear";
 // VILLAGE — 장비 상세 페이지 (구성품 표시)
 import QuoteButton from "@/components/QuoteButton";
 import { camcorders, includedKit } from "@/lib/camcorders";
@@ -187,6 +188,7 @@ export default function ProductDetail() {
           </div>
         </div>
 
+        <RelatedGear focus={product.id} />
         {/* 구성품 목록 */}
         {components.length > 0 && (
           <div className="max-w-5xl mx-auto px-6 md:px-12 pb-16">

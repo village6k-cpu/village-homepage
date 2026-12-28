@@ -11,6 +11,14 @@
       "destination": "/camcorder.html"
     },
     {
+      "source": "/packages",
+      "destination": "/packages.html"
+    },
+    {
+      "source": "/packages/:slug([a-z-]+)",
+      "destination": "/packages/:slug.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

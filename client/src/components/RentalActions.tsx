@@ -1,9 +1,11 @@
+import { useQuote } from "@/lib/quote";
 import { useState } from "react";
 import { friendUrl, inquiryTemplate, inquiryUrl, trackAction } from "@/lib/rental";
 
 export default function RentalActions({ equipment, quote }: { equipment?: string; quote?: string }) {
   const [status, setStatus] = useState<"idle" | "copied" | "manual">("idle");
-  const template = quote || (equipment ? inquiryTemplate(equipment) : "");
+  const { referralCode } = useQuote();
+  const template = quote || (equipment ? inquiryTemplate(equipment) + (referralCode ? "\n소개 코드: " + referralCode : "") : "");
   async function copy() {
     try {
       await navigator.clipboard.writeText(template);

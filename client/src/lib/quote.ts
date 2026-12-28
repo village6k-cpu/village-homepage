@@ -7,6 +7,7 @@ export type Quote = {
   base: number;
   coupon: number;
   referral: boolean;
+  referralCode?: string;
   referrer?: boolean;
   start: string;
   end: string;
@@ -33,6 +34,7 @@ export function cleanQuote(input: Partial<Quote> | null): Quote {
     items, days: validCount(days) ? days : 1, base: [20,30].includes(base) ? base : 0,
     coupon: [5,10].includes(coupon) ? coupon : 0, referral: referral === true,
     ...(referral === true && input?.referrer === true ? {referrer:true} : {}),
+    ...(referral === true && !input?.referrer && typeof input?.referralCode === "string" && /^[a-f0-9]{20}$/.test(input.referralCode) ? {referralCode:input.referralCode} : {}),
     start: validDate(start) ? start : "", end: validDate(end) ? end : "",
   };
 }
@@ -74,7 +76,7 @@ export function quoteText(q: Quote, heading: string) {
     ...result.rows.map(({product, qty}) => "· " + product.name + " × " + qty),
     "대여 시작 일시: " + q.start.replace("T"," "), "반납 일시: " + q.end.replace("T"," "),
     "대여 기간: " + result.days + "일", "할인 구분: " + result.labels,
-    ...(q.referral ? [q.referrer ? "신규 고객을 소개했습니다. 소개자 할인 확인 부탁드립니다." : "소개받은 신규 고객입니다. 소개자 성함: "] : []),
+    ...(q.referral ? [q.referrer ? "신규 고객을 소개했습니다. 소개자 할인 확인 부탁드립니다." : q.referralCode ? "소개받은 신규 고객입니다. 소개 코드: " + q.referralCode : "소개받은 신규 고객입니다. 소개자 성함: "] : []),
     ...(result.combinedGross !== undefined ? [
       "쿠폰 반영 예상액(부가세 포함): " + formatPrice(result.gross),
       "소개 5%까지 적용 시 예상액(부가세 포함): " + formatPrice(result.combinedGross),

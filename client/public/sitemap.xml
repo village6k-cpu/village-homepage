@@ -1,5 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://www.village6k.co.kr/packages</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://www.village6k.co.kr/packages/interview</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://www.village6k.co.kr/packages/youtube</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://www.village6k.co.kr/packages/music-video</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://www.village6k.co.kr/packages/short-film</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://www.village6k.co.kr/packages/concert</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://www.village6k.co.kr/packages/wedding</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://www.village6k.co.kr/packages/event</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://www.village6k.co.kr/packages/live</loc><changefreq>weekly</changefreq></url>
   <url>
     <loc>https://www.village6k.co.kr/camcorder</loc>
     <changefreq>weekly</changefreq>
