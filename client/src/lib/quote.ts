@@ -9,6 +9,7 @@ export type Quote = {
   referral: boolean;
   referralCode?: string;
   referrer?: boolean;
+  sessions?: { start: string; end: string }[];
   start: string;
   end: string;
 };
@@ -30,7 +31,10 @@ export function cleanQuote(input: Partial<Quote> | null): Quote {
     if (p.tag !== "입고예정" && validCount(qty)) items[p.id] = qty;
   }
   const { days = 1, base = 0, coupon = 0, referral, start, end } = input ?? {};
+  const sessions = Array.isArray(input?.sessions) && input.sessions.length <= 4
+    ? input.sessions.map(s => ({ start: validDate(s?.start) ? s.start : "", end: validDate(s?.end) ? s.end : "" })) : [];
   return {
+    ...(sessions.length && Object.keys(items).length ? {sessions} : {}),
     items, days: validCount(days) ? days : 1, base: [20,30].includes(base) ? base : 0,
     coupon: [5,10].includes(coupon) ? coupon : 0, referral: referral === true,
     ...(referral === true && input?.referrer === true ? {referrer:true} : {}),

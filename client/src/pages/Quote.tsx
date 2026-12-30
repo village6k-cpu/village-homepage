@@ -5,6 +5,9 @@ import { Minus, Plus, X } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ProductImage from "@/components/ProductImage";
+import KitTools, { ListInquiry } from "@/components/KitTools";
+import RepeatDates from "@/components/RepeatDates";
+import { repeatEstimate } from "@/lib/repeatDates";
 import RentalActions from "@/components/RentalActions";
 import { newCustomerBenefit, referrerBenefit } from "@/lib/referral";
 import { formatPrice, splitProductTitle } from "@/lib/products";
@@ -34,9 +37,11 @@ function EquipmentPicker() {
 export default function Quote() {
   const q = useQuote();
   const { rows, daily, days, subtotal, net, gross, combinedGross, labels, long } = estimate(q);
-  const [scheduled, setScheduled] = useState(!!(q.start || q.end));
+  const sessions = q.sessions ?? [];
+  const series = repeatEstimate(q, sessions);
+  const [scheduled, setScheduled] = useState(!!(q.start || q.end || sessions.length));
   const ready = scheduled ? !!(q.start && q.end && days) : !!days;
-  const message = quoteText(q, inquiryHeading);
+  const message = quoteText(q, inquiryHeading) + series.append;
   return <div className="bg-bg-primary text-text-primary">
     <Header />
     <main className="mx-auto min-h-screen max-w-6xl px-5 pb-24 pt-28 sm:px-8 sm:pt-36">
@@ -69,16 +74,18 @@ export default function Quote() {
               </div>
             </div>
           </div>)}
+          <KitTools />
           <EquipmentPicker />
           <RelatedGear />
           <Link href="/packages" className="text-sm underline underline-offset-4">촬영별 패키지 보기 →</Link>
+          <ListInquiry />
           {!!rows.length && <>
             <div className="mb-3 mt-8 flex items-center justify-between">
               <h2 className="font-bold">대여 기간</h2>
-              <button className="text-sm text-text-secondary underline underline-offset-4" onClick={() => {
+              {!sessions.length && <button className="text-sm text-text-secondary underline underline-offset-4" onClick={() => {
                 if (scheduled) updateQuote({start: "", end: "", days: days || q.days});
                 setScheduled(!scheduled);
-              }}>{scheduled ? "일수만 입력" : "날짜와 시간 입력"}</button>
+              }}>{scheduled ? "일수만 입력" : "날짜와 시간 입력"}</button>}
             </div>
             {scheduled ? <div className="grid gap-3 text-sm sm:grid-cols-2">
               <label className="min-w-0">대여 시작<input type="datetime-local" className={input + " mt-1 block"} value={q.start} onChange={e => updateQuote({ start:e.target.value })}/></label>
@@ -92,6 +99,11 @@ export default function Quote() {
               </div>
               {long > 0 && <span className="text-sm font-semibold text-accent">장기 {long}% 적용</span>}
             </div>}
+            {scheduled ? <RepeatDates quote={q} sessions={sessions} onChange={dates=>updateQuote({sessions:dates})} /> :
+              <button type="button" className="mt-2 min-h-10 text-sm font-medium hover:text-accent" onClick={()=>{
+                setScheduled(true);
+                updateQuote({sessions:[{start:"", end:""}]});
+              }}>+ 여러 촬영일 한 번에 견적 받기</button>}
             <div className="mb-3 mt-8 flex items-center justify-between">
               <h2 className="font-bold">할인 선택</h2>
               <Link className="text-sm text-text-secondary underline underline-offset-4" href="/discount">할인 조건 보기</Link>
@@ -121,7 +133,7 @@ export default function Quote() {
           </>}
         </section>
         {!!rows.length && <aside className="h-fit min-w-0 rounded-2xl bg-white p-5 sm:p-7 lg:sticky lg:top-28">
-          <h2 className="text-lg font-bold">예상 대여료</h2>
+          <h2 className="text-lg font-bold">{sessions.length ? "첫 일정 예상 대여료" : "예상 대여료"}</h2>
           {!ready ? <p className="mt-4 text-sm text-text-secondary">일정을 입력하면 견적이 표시됩니다.</p> : <>
             <div aria-live="polite" className="tabular-nums">
               <p className="mt-5 flex justify-between text-sm"><span>{formatPrice(daily)} × {days}일</span>{formatPrice(subtotal)}</p>
@@ -135,8 +147,11 @@ export default function Quote() {
               </p>}
             </div>
             <p className="mt-2 break-keep text-xs leading-relaxed text-text-secondary">보유 수량과 할인 자격에 따라 달라질 수 있어요. 예약은 상담 후 확정됩니다.</p>
-            <p className="mb-3 mt-6 break-keep text-sm">견적을 복사해 카톡에 붙여넣고{scheduled ? " 보내주세요." : " 일정을 적어 보내주세요."}</p>
-            <RentalActions key={message} quote={message} />
+            {series.error ? <p className="mt-5 text-sm text-accent">{series.error}</p> : <>
+              {series.total !== null && <p className="mt-4 flex flex-wrap justify-between gap-2 text-base font-bold">전체 {sessions.length + 1}회 예상액 <span>{formatPrice(series.total)}</span></p>}
+              <p className="mb-3 mt-5 break-keep text-sm">아래 버튼을 누른 뒤 카톡 대화창에 붙여넣고{scheduled ? " 보내주세요." : " 일정을 적어 보내주세요."}</p>
+              <RentalActions key={message} quote={message} series={!!sessions.length} />
+            </>}
           </>}
         </aside>}
       </div>

@@ -21,6 +21,17 @@ export function parseRepeat(hash: string): Items | null {
   return items;
 }
 
+// 공유·저장은 장비 번호와 수량만 사용한다. 복원할 수 없는 품목이 있으면 전체 생성을 중단한다.
+export function kitHash(items: Items) {
+  const hash = "#v1=" + Object.entries(items).map(([id,qty]) => id + "x" + qty).join(",");
+  return parseRepeat(hash) ? hash : null;
+}
+
+export function kitLink(items: Items) {
+  const hash = kitHash(items);
+  return hash ? "https://www.village6k.co.kr/rebook?view=team" + hash : null;
+}
+
 export function kitRows(items: Items) {
   const rows = Object.entries(items).map(([id, qty]) => {
     const product = catalog.get(+id);

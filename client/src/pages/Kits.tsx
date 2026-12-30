@@ -11,7 +11,7 @@ import { newCustomerBenefit, referrerBenefit } from "@/lib/referral";
 import { trackAction } from "@/lib/rental";
 import NotFound from "./NotFound";
 
-function Selection({ items, repeat = false }: { items: Record<number, number>; repeat?: boolean }) {
+function Selection({ items, repeat = false, team = false }: { items: Record<number, number>; repeat?: boolean; team?: boolean }) {
   const [, go] = useLocation();
   const q = useQuote();
   const { rows, daily } = kitRows(items);
@@ -30,8 +30,8 @@ function Selection({ items, repeat = false }: { items: Record<number, number>; r
       <button className="w-full rounded-xl bg-tag-dark px-3 py-4 font-bold text-white" onClick={() => {
         updateQuote({items:mergeItems(q.items,items)});
         go("/quote");
-        trackAction(repeat ? "RepeatAdd" : "PackageAdd");
-      }}>{repeat ? "지난 구성으로 견적 담기" : "전체 구성 견적 담기"}</button>
+        trackAction(team ? "TeamAdd" : repeat ? "RepeatAdd" : "PackageAdd");
+      }}>{team ? "공유받은 장비 견적에 담기" : repeat ? "지난 구성으로 견적 담기" : "전체 구성 견적 담기"}</button>
       <p className="mt-3 break-keep text-sm leading-relaxed text-text-secondary">
         {Object.keys(q.items).length > 0 && "기존 견적은 유지하고, 같은 장비는 더 많은 수량으로 맞춰요. "}
         견적에서 장비와 수량을 바꾸고 대여 일정과 할인을 선택하세요. 재고와 최종 금액은 카톡으로 확인해 주세요.
@@ -73,7 +73,8 @@ export default function Kits() {
   const kit = kits.find(k => path === "/packages/"+k.slug);
   const repeat = path === "/rebook" ? parseRepeat(window.location.hash) : null;
   if (path.startsWith("/packages/") && !kit) return <NotFound />;
-  const title = path === "/rebook" ? "지난 구성 다시 담기" : kit?.title || "촬영별 패키지";
+  const team = path === "/rebook" && new URLSearchParams(window.location.search).get("view") === "team";
+  const title = team ? "공유받은 장비 목록" : path === "/rebook" ? "지난 구성 다시 담기" : kit?.title || "촬영별 패키지";
   return <div className="bg-bg-primary text-text-primary">
     <Header />
     <main className="mx-auto min-h-screen max-w-6xl px-5 pb-24 pt-28 sm:px-8 sm:pt-36">
@@ -82,9 +83,9 @@ export default function Kits() {
         <h1 className="text-2xl font-bold sm:text-3xl">{title}</h1>
         <div className="accent-line mb-5 mt-3" />
         {path === "/rebook" ? repeat ? <>
-          <p className="mb-4 text-sm text-text-secondary">이전 일정과 할인은 가져오지 않아요. 현재 대여료로 다시 계산합니다.</p>
-          <Selection items={repeat} repeat />
-        </> : <p>구성을 확인할 수 없습니다. 내 예약에서 전체 장비 목록을 복사해 카톡으로 문의해 주세요.</p> :
+          <p className="mb-4 text-sm text-text-secondary">{team ? "장비와 수량만 공유됐어요. 견적에 담은 뒤 필요한 장비와 일정을 조정하세요." : "이전 일정과 할인은 가져오지 않아요. 현재 대여료로 다시 계산합니다."}</p>
+          <Selection items={repeat} repeat team={team} />
+        </> : <p>{team ? "공유 링크를 확인할 수 없어요. 보낸 분께 장비 목록을 다시 요청해 주세요." : "구성을 확인할 수 없습니다. 내 예약에서 전체 장비 목록을 복사해 카톡으로 문의해 주세요."}</p> :
         kit ? <>
           <p className="mb-2 font-semibold">{kit.brief}</p>
           <p className="mb-5 max-w-2xl break-keep text-sm leading-relaxed text-text-secondary">{kit.note}</p>
