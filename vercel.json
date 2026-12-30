@@ -19,6 +19,22 @@
       "destination": "/packages/:slug.html"
     },
     {
+      "source": "/guide",
+      "destination": "/guide.html"
+    },
+    {
+      "source": "/guide/two-person-interview",
+      "destination": "/guide/two-person-interview.html"
+    },
+    {
+      "source": "/guide/student-short-film",
+      "destination": "/guide/student-short-film.html"
+    },
+    {
+      "source": "/quote",
+      "destination": "/quote.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

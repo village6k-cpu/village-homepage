@@ -11,6 +11,10 @@ test("rental intent and punctuation return the advertised equipment", () => {
     ["2470gm2",106],["70-200 GM II",107],["RS4 Pro",26],["UWP-D21",105]]) {
     assert.ok(rental.findEquipment(query).some(p => p.id === id),query);
   }
+  for (const [term, id] of [["소니 GM 16-35mm",198],["소니 24-70mm GM 1세대",199],["소니 GM 70-200mm II",107]]) {
+    const results = rental.findEquipment(term);
+    assert.deepEqual(results.map(p => p.id), [id], term);
+  }
   assert.equal(rental.findEquipment(" ").length,0);
   assert.match(rental.inquiryTemplate("FX3"),/네이버 광고 대여 문의 \/ model.*\n.*FX3/);
 });

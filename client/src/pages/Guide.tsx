@@ -1,5 +1,6 @@
 // VILLAGE — Field notes and video equipment guides (/guide)
 import { useEffect, useMemo, useState } from "react";
+import { Link } from "wouter";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { fetchEquipmentGuides, filterEquipmentGuides } from "@/lib/equipmentGuides";
@@ -127,7 +128,7 @@ export default function Guide() {
         <header className="mx-auto mb-10 max-w-2xl text-center md:mb-12">
           <h1 className="text-3xl font-black tracking-tight md:text-4xl">장비 사용법</h1>
           <p className="mt-4 text-sm font-medium leading-relaxed text-text-muted md:text-base">
-            장비별 사용 방법과 주의사항을 글과 영상으로 확인하세요.
+            장비별 사용법과 주의사항, 촬영별 준비물과 예상 대여료를 확인하세요.
           </p>
         </header>
 
@@ -151,6 +152,11 @@ export default function Guide() {
           </div>
         </label>
 
+        {!query.trim() && <nav aria-label="촬영 준비" className="mx-auto mt-4 flex max-w-2xl flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-text-secondary">
+          {fieldGuides.filter(g => g.rentalExample).map(g => <Link key={g.id} href={"/guide/" + g.id} className="py-1 underline underline-offset-4 hover:text-accent">
+            {g.rentalExample?.slug === "youtube" ? "2인 인터뷰 준비" : "단편영화 30만 원 견적"} →
+          </Link>)}
+        </nav>}
         <section className="mt-8" aria-label="장비 사용 안내 목록">
           <div className="mb-4 flex items-center justify-between px-1 text-xs font-bold text-text-muted">
             <span>{query.trim() ? "검색 결과" : "전체 안내"} {visibleFieldGuides.length + visibleGuides.length}개</span>

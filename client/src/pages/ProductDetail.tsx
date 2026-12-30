@@ -51,7 +51,7 @@ export default function ProductDetail() {
   const cam = camcorders.find(c => c.id === product.id);
   const discountPrice = Math.round(product.priceDay * 0.7);
   const tagClass = product.tag ? tagStyles[product.tag] || "" : "";
-  const noticeVariant = [69, 92, 106, 107].includes(id) ? "gm-zoom" : "default";
+  const noticeVariant = product.zoomLensCenter || [69, 92, 106, 107].includes(id) ? "gm-zoom" : "default";
 
   // 풀세트 상품 (무선 송수신기 포함)
   const FULLSET_IDS = [13, 84, 112, 170, 179, 182];
@@ -139,6 +139,15 @@ export default function ProductDetail() {
                   <span className="text-xs text-emerald-500 ml-auto">추가 비용 없음</span>
                 </div>
               )}
+
+              {id === 92 && <div className="mb-5 text-sm">
+                <p className="font-semibold">한 개만 필요하면 단품을 선택하세요.</p>
+                {products.filter(p => p.zoomLensCenter).map(p => <Link key={p.id} href={"/product/" + p.id}
+                  className="flex justify-between gap-2 border-b border-divider py-3 hover:text-accent">
+                  <span>{p.name}</span><span>{formatPrice(p.priceDay)} →</span>
+                </Link>)}
+              </div>}
+              {product.zoomLensCenter && <Link href="/product/92" className="mb-4 text-sm underline underline-offset-4">GM 줌렌즈 3종 세트 보기 →</Link>}
 
               {/* 제품별 안내 문구 */}
               {product.detailNote && (

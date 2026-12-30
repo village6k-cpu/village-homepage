@@ -20,6 +20,7 @@ export interface FieldGuide {
   keywords: string[];
   quickSummary: string[];
   quickWarning: string;
+  rentalExample?: { slug: "youtube" | "short-film"; days: number; budget?: number };
   video?: {
     title: string;
     credit: string;
@@ -668,6 +669,91 @@ export const fieldGuides: FieldGuide[] = [
       { title: "H&Y · REVORING 구조와 장착 원리", url: "https://hy-filter.com/blogs/news/revoring-a-variable-step-ring-for-your-camera-lens-filters" },
       { title: "H&Y · VND+CPL 장착과 X자 현상 안내", url: "https://hy-filter.com/blogs/news/h-y-revoring-vnd-cpl-filter-review-by-michael-topham" },
       { title: "H&Y Filters · REVORING 공식 사용법 영상", url: "https://www.youtube.com/watch?v=BIwpZTwVHvg" },
+    ],
+  },
+  {
+    id: "two-person-interview",
+    equipmentLabel: "소니 FX3 · UWP-D21",
+    imageUrl: "/images/products/fx3-front.jpg",
+    productId: 71,
+    title: "유튜브 2인 인터뷰 촬영 체크리스트",
+    summary: "카메라 한 대에 두 사람을 담고, 진행자와 게스트의 핀마이크가 서로 다른 채널에 녹음되는지 확인합니다.",
+    equipmentNames: ["소니 FX3", "소니 UWP-D21", "XLR 핸들", "24-70 GM II"],
+    keywords: ["유튜브", "2인 인터뷰", "두 명", "투샷", "무선 마이크", "핀마이크", "녹음", "오디오 분리", "2채널", "대여료"],
+    rentalExample: { slug: "youtube", days: 1 },
+    quickWarning: "무선 수신기를 연결할 때는 두 입력의 팬텀 전원(+48V)을 꺼 주세요. 케이블을 뺄 때도 먼저 확인하세요.",
+    quickSummary: [
+      "예약할 때 FX3용 XLR 핸들과 수신기 연결 케이블 두 개를 준비할 수 있는지, 추가 비용이 있는지 확인하세요.",
+      "진행자는 INPUT1, 게스트는 INPUT2에 연결하고 핸들의 INPUT SELECT를 IN1·IN2로 맞춥니다.",
+      "각자 한 문장씩 말한 뒤 녹화한 파일을 헤드폰으로 재생해 두 목소리를 확인합니다.",
+    ],
+    intro: "조명이 준비된 실내에서 FX3 한 대와 UWP-D21 두 세트로 대화를 찍는 경우입니다. 진행자가 질문지를 보거나 게스트가 몸을 앞으로 숙이는 순간까지 리허설해 보세요.",
+    sections: [
+      {
+        title: "의자 위치와 화면 가장자리 확인",
+        body: "두 사람의 눈이 카메라에서 비슷한 거리에 오도록 의자를 놓습니다. 삼각대를 고정하고 24–70mm 렌즈로 두 사람의 손까지 들어오는 구도를 잡으세요.",
+        tip: "서로를 보며 이야기할 때 얼굴이 가려지거나 초점이 벗어나면 의자의 각도와 앞뒤 위치부터 조정하세요.",
+      },
+      {
+        title: "수신기부터 녹음 채널까지 한 쌍씩 연결",
+        body: "수신기에 ‘진행’과 ‘게스트’를 표시하세요. 각 송신기와 수신기는 한 쌍으로 맞추고 두 쌍은 서로 다른 주파수를 사용합니다.",
+        steps: [
+          "카메라 본체의 마이크 단자를 비우고 XLR 핸들의 HANDLE AUDIO를 ON으로 놓습니다.",
+          "수신기 출력에 맞춰 입력 레벨을 설정합니다. 두 수신기를 각각 연결하고 INPUT SELECT의 IN1·IN2 표시를 확인하세요.",
+          "진행자만 말할 때 CH1, 게스트만 말할 때 CH2의 소리가 더 크게 들어오는지 확인하세요.",
+        ],
+        tip: "두 채널에서 같은 목소리만 들리면 녹화를 멈추고 INPUT SELECT가 IN1에 놓여 있는지 확인하세요. IN1은 첫 번째 입력을 두 채널에 함께 기록합니다.",
+      },
+      {
+        title: "첫 질문을 녹화하고 다시 듣기",
+        body: "질문, 짧은 대답, 웃음까지 녹화해 보세요. 헤드폰으로 재생하면서 옷깃이 스치는 소리와 웃을 때 소리가 찢어지는지 확인합니다. 핀마이크 위치나 녹음 레벨을 바꿨다면 한 번 더 재생하세요.",
+      },
+    ],
+    sources: [
+      { title: "소니 · FX3 XLR 핸들 오디오 입력 선택", url: "https://helpguide.sony.net/ilc/2035/v1/ko/contents/TP1000286948.html" },
+      { title: "소니 · UWP-D21 무선 마이크 구성", url: "https://pro.sony/ko_KR/products/broadcastaudiouwpdseriesmicpackages/uwp-d21" },
+    ],
+  },
+  {
+    id: "student-short-film",
+    equipmentLabel: "소니 FX6 · 줌 F6",
+    imageUrl: "/images/products/fx6.png",
+    productId: 179,
+    title: "장비 예산 30만 원으로 준비하는 단편영화·졸업작품",
+    summary: "학생팀의 48시간 대여 견적을 확인하고 학교 장비와 겹치는 품목, 동시녹음과 촬영 파일을 차례로 점검합니다.",
+    equipmentNames: ["소니 FX6 풀세트", "줌 F6", "Zoom F6", "소니 ECM-673", "붐마이크", "슬레이트", "24-70 GM II"],
+    keywords: ["졸업작품", "졸업영화", "졸작", "단편영화", "동시녹음", "예산", "30만원", "300000원", "학생 할인", "장비 대여", "체크리스트"],
+    rentalExample: { slug: "short-film", days: 2, budget: 300000 },
+    quickWarning: "ECM-673을 연결하거나 뺄 때는 레코더의 팬텀 전원을 먼저 끄세요. 연결한 뒤 해당 입력에만 +48V를 켭니다.",
+    quickSummary: [
+      "학교에서 조명을 준비한 실내 촬영 기준입니다. FX6 풀세트에 포함된 삼각대와 모니터는 중복해서 담지 마세요.",
+      "금요일 오후 6시부터 일요일 오후 6시까지 연속 48시간으로 계산합니다. 픽업할 때 학생증이나 재학증명서를 준비하세요.",
+      "첫 촬영 전에 카메라와 녹음기에서 같은 테이크의 영상과 소리를 각각 재생해 보세요.",
+    ],
+    intro: "두 배우가 대화하는 한 장면을 기준으로 준비합니다. 아래 견적은 카메라와 동시녹음 장비 대여료입니다. 조명, 장소, 이동 비용은 따로 계산하세요.",
+    sections: [
+      {
+        title: "예약 전 · 학교에서 빌린 장비 표시",
+        body: "학교 렌즈를 쓸 수 있다면 FX6의 마운트와 촬영 모드에 맞는지 확인하고 견적에서 24–70mm 렌즈를 빼세요. 녹음용 헤드폰과 전원, 저장 매체도 담당자를 정해 챙겨 주세요.",
+      },
+      {
+        title: "첫 장면 · 촬영과 녹음 동시에 확인",
+        body: "가장 넓은 구도로 배우의 동선을 먼저 맞춥니다. 모니터에서 붐마이크 끝과 그림자가 보이지 않는 위치를 녹음 담당자에게 알려 주세요.",
+        steps: [
+          "ECM-673을 연결한 줌 F6 입력에서 +48V와 녹음 대상 트랙을 확인합니다. 실제 대사 크기로 테스트 녹음을 들어 보세요.",
+          "카메라와 레코더의 녹화·녹음 표시를 확인합니다. 장면 번호와 컷, 테이크를 소리 내어 읽고 슬레이트를 칩니다.",
+          "첫 테이크를 재생해 영상에는 슬레이트가 닫히는 순간이, 녹음 파일에는 번호와 타격음이 남았는지 확인하세요.",
+        ],
+      },
+      {
+        title: "철수 전 · 파일과 반납 물품 대조",
+        body: "영상과 녹음을 촬영일과 카드별로 나눠 두 곳에 복사하세요. 첫 파일과 마지막 파일을 각각 열어 보고, 풀세트의 리더기와 충전기, 녹음 케이블까지 목록과 맞춰 보세요.",
+      },
+    ],
+    sources: [
+      { title: "빌리지 · 붐마이크와 레코더 연결 순서", url: "/guide/recorder-mic-setup" },
+      { title: "소니 · ECM-673 사용 설명서 (PDF)", url: "https://pro.sony/support/res/manuals/3992/8542107a290e10391e8716e0d94ed6fc/39927240M.pdf" },
+      { title: "줌 · F6 팬텀 전원 설정 (PDF)", url: "https://zoomcorp.com/documents/248/E_F6.pdf#page=95" },
     ],
   },
 ];

@@ -1,9 +1,10 @@
 import { Link, useParams } from "wouter";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import FieldGuideQuote from "@/components/FieldGuideQuote";
 import FieldGuideVideo from "@/components/FieldGuideVideo";
 import { fieldGuides } from "@/lib/fieldGuides";
-import { inquiryUrl } from "@/lib/rental";
+import { inquiryUrl, trackAction } from "@/lib/rental";
 import NotFound from "@/pages/NotFound";
 
 export default function FieldGuideDetail() {
@@ -81,6 +82,8 @@ export default function FieldGuideDetail() {
               ))}
             </div>
           </section>
+
+          {guide.rentalExample && <FieldGuideQuote {...guide.rentalExample} onKit={() => trackAction(guide.rentalExample?.slug === "youtube" ? "InterviewKit" : "FilmKit")} />}
 
           <details className="mt-8 border-t border-divider pt-4 text-xs text-text-secondary">
             <summary className="cursor-pointer py-2 font-bold">참고 자료</summary>

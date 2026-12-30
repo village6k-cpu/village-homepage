@@ -9,6 +9,7 @@ export interface Product {
   category: string;
   image: string;
   lensImage?: string;
+  zoomLensCenter?: number;
   productUrl: string;
   tag?: 'SALE' | 'NEW' | 'BEST' | '입고예정';
   detailNote?: string;
@@ -1710,6 +1711,13 @@ export const products: Product[] = [
   productUrl: "https://pf.kakao.com/_xhPMls",
   tag: "NEW"
   },
+  // 장비마스터 LNS-001·002·004 단품. 세트 92번, GM II 106·107번과 별도 품목이다.
+  { id: 198, name: "소니 16-35 GM (1세대)", priceDay: 25000, category: "렌즈",
+    image: "/images/products/092.png", zoomLensCenter: 205, productUrl: "https://pf.kakao.com/_xhPMls" },
+  { id: 199, name: "소니 24-70 GM (1세대)", priceDay: 25000, category: "렌즈",
+    image: "/images/products/092.png", zoomLensCenter: 442, productUrl: "https://pf.kakao.com/_xhPMls" },
+  { id: 200, name: "소니 70-200 GM (1세대)", priceDay: 30000, category: "렌즈",
+    image: "/images/products/092.png", zoomLensCenter: 718, productUrl: "https://pf.kakao.com/_xhPMls" },
 ];
 
 export const categories = [

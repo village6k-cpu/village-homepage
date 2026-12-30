@@ -1125,4 +1125,10 @@
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
+  <url><loc>https://www.village6k.co.kr/guide/two-person-interview</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://www.village6k.co.kr/guide/student-short-film</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://www.village6k.co.kr/quote</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://www.village6k.co.kr/product/198</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://www.village6k.co.kr/product/199</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://www.village6k.co.kr/product/200</loc><changefreq>weekly</changefreq></url>
 </urlset>

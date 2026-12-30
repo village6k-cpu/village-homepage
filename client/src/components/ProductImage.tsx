@@ -10,6 +10,15 @@ type Props = {
 };
 
 export default function ProductImage({ product, className = "", eager, decorative }: Props) {
+  // 원본 세트 사진의 해당 렌즈 한 줄만 표시한다. 바깥 화면 비율이 바뀌어도 옆 품목이 보이지 않게 한다.
+  if (product.zoomLensCenter) return (
+    <svg className={"h-full w-full " + className} viewBox="0 0 400 222"
+      aria-hidden={decorative} role={decorative ? undefined : "img"} aria-label={decorative ? undefined : product.name}>
+      <svg width="400" height="222" overflow="hidden">
+        <image href={product.image} x="-150" y={111 - product.zoomLensCenter} width="714" height="942" />
+      </svg>
+    </svg>
+  );
   const loading = eager ? "eager" : "lazy";
   // 기존 캠코더 PNG 안쪽의 큰 여백을 표시 영역에서만 제외한다.
   const scale = product.id === 16 ? "scale-[2.55]" : product.id === 7 ? "scale-[1.75]" : "";

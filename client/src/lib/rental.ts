@@ -7,6 +7,9 @@ export const inquiryUrl = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
   : KAKAO_URL;
 
 const normalize = (text: string) => text.toLowerCase().replace(/[\s.·\-_/]/g, "")
+  .replace(/[(]1세대[)]/g, "1세대")
+  .replace(/gm(1635|2470|70200)(?:mm)?/g, "$1gm")
+  .replace(/(1635|2470|70200)mmgm/g, "$1gm")
   .replace(/대여$|렌탈$|렌트$/, "").replace(/gmii/g, "gm2")
   .replace(/a7siii/g, "a7s3").replace(/rs4pro/g, "rs4프로");
 
@@ -92,7 +95,7 @@ export function trackPage() {
   measure(analyticsId, () => window.wcs_do?.());
 }
 
-export function trackAction(action: "ChatClick" | "FriendClick" | "TemplateCopy" | "PhoneClick" | "QuoteAdd" | "QuoteCopy" | "RepeatAdd" | "RelatedAdd" | "PackageAdd" | "InviteStart" | "TeamShare" | "TeamAdd" | "KitSave" | "ListInquiry" | "SeriesCopy") {
+export function trackAction(action: "ChatClick" | "FriendClick" | "TemplateCopy" | "PhoneClick" | "QuoteAdd" | "QuoteCopy" | "RepeatAdd" | "RelatedAdd" | "PackageAdd" | "InviteStart" | "TeamShare" | "TeamAdd" | "KitSave" | "ListInquiry" | "SeriesCopy" | "InterviewKit" | "FilmKit") {
   measure(analyticsId, wcs => wcs.event(action, source));
   if (modelCode) measure(analyticsId, wcs => wcs.event("Model" + action, modelCode));
   if (action === "ChatClick") measure(adsId, wcs => wcs.trans({ type: "lead" }));

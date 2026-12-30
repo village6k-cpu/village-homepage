@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ProductImage from "@/components/ProductImage";
+import { fieldGuides } from "@/lib/fieldGuides";
 import { kitRows, kits, mergeItems, parseRepeat } from "@/lib/kits";
 import { formatPrice, splitProductTitle } from "@/lib/products";
 import { updateQuote, useQuote } from "@/lib/quote";
@@ -71,6 +72,7 @@ function Invitation() {
 export default function Kits() {
   const [path] = useLocation();
   const kit = kits.find(k => path === "/packages/"+k.slug);
+  const guide = kit && fieldGuides.find(g => g.rentalExample?.slug === kit.slug);
   const repeat = path === "/rebook" ? parseRepeat(window.location.hash) : null;
   if (path.startsWith("/packages/") && !kit) return <NotFound />;
   const team = path === "/rebook" && new URLSearchParams(window.location.search).get("view") === "team";
@@ -90,6 +92,7 @@ export default function Kits() {
           <p className="mb-2 font-semibold">{kit.brief}</p>
           <p className="mb-5 max-w-2xl break-keep text-sm leading-relaxed text-text-secondary">{kit.note}</p>
           <Selection items={kit.items} />
+          {guide && <Link href={"/guide/" + guide.id} className="mt-6 inline-block break-keep text-sm underline underline-offset-4">{guide.title} 읽기 →</Link>}
           {kit.slug === "concert" && <Link href="/camcorder" className="mt-6 inline-block underline underline-offset-4">캠코더 3종 비교하기 →</Link>}
         </> : <>
           <p className="mb-7 break-keep text-sm leading-6 text-text-secondary">촬영에 맞는 구성을 골라 필요한 장비만 남겨보세요. 금액은 24시간 기준이며 부가세는 별도입니다.</p>

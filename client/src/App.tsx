@@ -12,6 +12,7 @@ import Quote from "./pages/Quote";
 import Camcorder from "./pages/Camcorder";
 import Home from "./pages/Home";
 import Discount from "./pages/Discount";
+import { fieldGuides } from "./lib/fieldGuides";
 import Guide from "./pages/Guide";
 import FieldGuideDetail from "./pages/FieldGuideDetail";
 import Category from "./pages/Category";
@@ -28,9 +29,12 @@ function ScrollToTop() {
   const previous = useRef(location);
   useEffect(() => {
     if (location.startsWith("/product/")) return;
-    document.title = location.startsWith("/packages") ? (kits.find(k => location === "/packages/"+k.slug)?.title || "촬영별") + " 장비 패키지 | 홍대 카메라빌리지" :
+    const guide = fieldGuides.find(g => location === "/guide/" + g.id);
+    document.title = guide ? guide.title + " | 홍대 카메라빌리지" :
+      location === "/guide" ? "장비 사용법과 촬영 준비 | 홍대 카메라빌리지" :
+      location.startsWith("/packages") ? (kits.find(k => location === "/packages/"+k.slug)?.title || "촬영별") + " 장비 패키지 | 홍대 카메라빌리지" :
       location === "/camcorder" ? "소니 4K 캠코더 대여 | 홍대 카메라빌리지" :
-      location === "/quote" ? "내 견적 | 홍대 카메라빌리지" : "빌리지 VILLAGE | 홍대 카메라·영상장비 렌탈";
+      location === "/quote" ? "카메라·촬영 장비 대여 견적 | 홍대 카메라빌리지" : "빌리지 VILLAGE | 홍대 카메라·영상장비 렌탈";
   }, [location]);
   useEffect(() => {
     if (location !== previous.current) { startMeasurement(); trackPage(); }
