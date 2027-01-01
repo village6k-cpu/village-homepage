@@ -1,6 +1,6 @@
 import { useQuote } from "@/lib/quote";
 import { useRef, useState } from "react";
-import { friendUrl, inquiryTemplate, inquiryUrl, trackAction } from "@/lib/rental";
+import { crewAd, friendUrl, inquiryTemplate, inquiryUrl, trackAction } from "@/lib/rental";
 import { handoff } from "@/lib/quoteHandoff";
 
 const yellow = "flex w-full justify-center rounded-xl bg-[#FAE100] py-4 font-bold text-[#3C1E1E] hover:bg-[#E6D000]";
@@ -35,8 +35,8 @@ export default function RentalActions({ equipment, quote, series }: { equipment?
         자동 복사가 안 됐어요. 아래 내용을 직접 복사한 뒤 카톡을 열어 주세요.
         <textarea readOnly aria-label="대여 문의 양식" onFocus={e => e.target.select()} value={template} rows={7} className="mt-2 w-full rounded-lg border border-divider bg-white p-3" />
       </div>}
-      {quote && status !== "manual" && status !== "retry"
-        ? <button type="button" onClick={() => copy(true)} className={yellow}>견적 복사하고 카톡 열기</button>
+      {(quote || (crewAd && equipment)) && status !== "manual" && status !== "retry"
+        ? <button type="button" onClick={() => copy(true)} className={yellow}>{quote ? "견적 복사하고 카톡 열기" : "문의 양식 복사하고 카톡 열기"}</button>
         : <a href={inquiryUrl} target="_blank" rel="noopener noreferrer" className={yellow}>카톡으로 견적 문의</a>}
       <div className="mt-1 flex flex-wrap items-center justify-center gap-x-5 text-sm font-medium">
         {template && <button type="button" className={secondary} onClick={() => copy(false)}>
@@ -44,7 +44,7 @@ export default function RentalActions({ equipment, quote, series }: { equipment?
         </button>}
         <a href={friendUrl} target="_blank" rel="noopener noreferrer" className={secondary}>카카오톡 채널 추가</a>
       </div>
-      {status === "retry" && <p role="status" className="text-sm">견적은 복사됐어요. 위 버튼으로 카톡을 열어 주세요.</p>}
+      {status === "retry" && <p role="status" className="text-sm">복사됐어요. 위 버튼으로 카톡을 열어 주세요.</p>}
       {status === "copied" && <p role="status" className="text-sm">
         {quote ? "견적을 복사했어요. 카톡에 붙여넣고 보내주세요." : "복사했어요. 카톡에 붙여넣고 수량과 일정 등을 채워 주세요."}
       </p>}

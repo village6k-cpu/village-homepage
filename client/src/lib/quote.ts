@@ -72,7 +72,7 @@ export function estimate(q: Quote) {
   return { rows, daily, days, long, subtotal, labels, net, gross, combinedGross };
 }
 
-export function quoteText(q: Quote, heading: string) {
+export function quoteText(q: Quote, heading: string, crew = false) {
   const result = estimate(q);
   if (!result.days || !result.rows.length) return "";
   return [
@@ -87,7 +87,8 @@ export function quoteText(q: Quote, heading: string) {
       "쿠폰과 소개 할인을 함께 적용할 수 있는지 확인 부탁드립니다.",
     ] : ["예상 결제액(부가세 포함): " + formatPrice(result.gross)]),
     "예약자명 / 연락처: ",
-    "예약 가능 여부와 최종 견적을 부탁드립니다.",
+    ...(crew ? ["함께 사용할 기종 (선택): ", "홍대 수령 시간과 출고 구성품, 예약 가능 여부와 최종 견적을 부탁드립니다."] :
+      ["예약 가능 여부와 최종 견적을 부탁드립니다."]),
   ].join("\n");
 }
 

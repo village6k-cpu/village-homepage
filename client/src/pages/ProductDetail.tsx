@@ -1,3 +1,4 @@
+import { cameraContents } from "@/lib/cameraContents";
 import RelatedGear from "@/components/RelatedGear";
 // VILLAGE — 장비 상세 페이지 (구성품 표시)
 import QuoteButton from "@/components/QuoteButton";
@@ -162,7 +163,7 @@ export default function ProductDetail() {
                 {(product.category === "카메라" || product.category === "카메라 풀세트") && (
                   <div className="flex items-center gap-2 text-sm">
                     <span className="text-accent">✓</span>
-                    <span className="text-text-secondary">{cam ? includedKit : "배터리 + SD카드 무료 포함"}</span>
+                    <span className="text-text-secondary">{cam ? includedKit : cameraContents(product)}</span>
                   </div>
                 )}
                 {isFullSet && (

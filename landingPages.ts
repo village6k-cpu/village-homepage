@@ -1,3 +1,4 @@
+import { crewGear, crewIntro, crewTitle, dayPrice } from "./client/src/lib/crew";
 import { fieldGuides } from "./client/src/lib/fieldGuides";
 import { emptyQuote, estimate } from "./client/src/lib/quote";
 import { kits, rentable } from "./client/src/lib/kits";
@@ -76,6 +77,10 @@ export function writeLandingPages(dir: string) {
     kits[0].hero.image, "<p>장비 목록이 있으면 개인정보를 가린 엑셀이나 캡처와 대여·반납 시간을 보내주세요. 여러 촬영일의 견적도 한 번에 계산할 수 있습니다.</p>" +
     link("#products", "장비 목록 보기") + link("packages", "촬영별 패키지 보기"));
   mkdirSync(join(dir, "packages"), { recursive: true });
+  write("packages/crew", crewTitle, crewIntro, (crewGear[0] || kits[0].hero).image,
+    "<p>24시간 일반 대여료 · 부가세 포함. 할인 시 증빙 필요. 재고와 수령 시간은 예약 전 확인해 주세요.</p>" +
+    crewGear.map(p => link("product/" + p.id, p.name + " " + formatPrice(dayPrice(p, 0)))).join("") +
+    link("quote", "내 견적 보기") + link("location", "홍대입구역 1번 출구 도보 3분"));
   write("packages", "촬영별 장비 패키지", "인터뷰, 행사, 단편영화 등 촬영 목적에 맞는 장비와 24시간 대여료를 확인하세요.", kits[0].hero.image,
     kits.map(k => '<p><a href="/packages/' + k.slug + '">' + escape(k.title) + '</a></p>').join(""));
   for (const k of kits) {

@@ -302,7 +302,7 @@ export default function Header() {
     </nav>
 
     {/* 모바일 플로팅 카카오톡 버튼 */}
-    {location !== "/quote" && showFloatingChat && !mobileOpen && <a href={inquiryUrl} target="_blank" rel="noopener noreferrer"
+    {location !== "/quote" && location !== "/packages/crew" && showFloatingChat && !mobileOpen && <a href={inquiryUrl} target="_blank" rel="noopener noreferrer"
       className="sm:hidden fixed bottom-6 right-5 z-50 w-14 h-14 rounded-full bg-[#FAE100] flex items-center justify-center shadow-lg hover:bg-[#E6D000] transition-colors active:scale-95"
       aria-label="카톡 견적 문의">
       <svg width="28" height="28" viewBox="0 0 24 24" fill="#3C1E1E">

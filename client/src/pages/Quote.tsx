@@ -11,7 +11,7 @@ import { repeatEstimate } from "@/lib/repeatDates";
 import RentalActions from "@/components/RentalActions";
 import { newCustomerBenefit, referrerBenefit } from "@/lib/referral";
 import { formatPrice, splitProductTitle } from "@/lib/products";
-import { findEquipment, inquiryHeading, trackAction } from "@/lib/rental";
+import { crewAd, findEquipment, inquiryHeading, trackAction } from "@/lib/rental";
 import { estimate, quoteText, setQuantity, updateQuote, useQuote } from "@/lib/quote";
 
 const input = "w-full min-w-0 rounded-lg border border-divider bg-white p-3 text-base focus:border-accent";
@@ -41,7 +41,7 @@ export default function Quote() {
   const series = repeatEstimate(q, sessions);
   const [scheduled, setScheduled] = useState(!!(q.start || q.end || sessions.length));
   const ready = scheduled ? !!(q.start && q.end && days) : !!days;
-  const message = quoteText(q, inquiryHeading) + series.append;
+  const message = quoteText(q, inquiryHeading, crewAd) + series.append;
   return <div className="bg-bg-primary text-text-primary">
     <Header />
     <main className="mx-auto min-h-screen max-w-6xl px-5 pb-24 pt-28 sm:px-8 sm:pt-36">

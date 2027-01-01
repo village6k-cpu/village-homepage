@@ -7,6 +7,8 @@ import { Route, Switch, useLocation } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Kits from "./pages/Kits";
+import Crew from "./pages/Crew";
+import { crewTitle } from "./lib/crew";
 import { kits } from "./lib/kits";
 import Quote from "./pages/Quote";
 import Camcorder from "./pages/Camcorder";
@@ -32,6 +34,7 @@ function ScrollToTop() {
     const guide = fieldGuides.find(g => location === "/guide/" + g.id);
     document.title = guide ? guide.title + " | 홍대 카메라빌리지" :
       location === "/guide" ? "장비 사용법과 촬영 준비 | 홍대 카메라빌리지" :
+      location === "/packages/crew" ? crewTitle + " | 홍대 카메라빌리지" :
       location.startsWith("/packages") ? (kits.find(k => location === "/packages/"+k.slug)?.title || "촬영별") + " 장비 패키지 | 홍대 카메라빌리지" :
       location === "/camcorder" ? "소니 4K 캠코더 대여 | 홍대 카메라빌리지" :
       location === "/quote" ? "카메라·촬영 장비 대여 견적 | 홍대 카메라빌리지" : "빌리지 VILLAGE | 홍대 카메라·영상장비 렌탈";
@@ -56,6 +59,7 @@ function Router() {
         <Route path="/" component={Home} />
         <Route path="/product/:id" component={ProductDetail} />
         <Route path="/packages" component={Kits} />
+        <Route path="/packages/crew" component={Crew} />
         <Route path="/packages/:slug" component={Kits} />
         <Route path="/invite" component={Kits} />
         <Route path="/rebook" component={Kits} />
