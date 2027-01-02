@@ -17,7 +17,7 @@ const initialProduct = available.find(product => product.id === 71) ?? available
 const baseOptions = [
   { value: 0, label: "일반" },
   { value: 30, label: "학생 30%" },
-  { value: 20, label: "사업자 20%" },
+  { value: 20, label: "개인사업자·프리랜서 20%" },
 ];
 const extraOptions = [
   { value: "none", label: "없음" },
@@ -28,7 +28,8 @@ const extraOptions = [
 const selectStyle = "block min-h-12 w-full min-w-0 truncate rounded-lg border border-divider bg-white px-2 text-base focus:border-accent";
 const stepStyle = "grid size-11 place-items-center disabled:text-text-muted/50 hover:enabled:text-accent";
 
-function Choices<T extends string | number>({ title, options, selected, onSelect }: {
+function Choices<T extends string | number>({ title, options, selected, onSelect, columns = "grid-cols-3" }: {
+  columns?: string;
   title: string;
   options: readonly { value: T; label: string }[];
   selected: T;
@@ -37,7 +38,7 @@ function Choices<T extends string | number>({ title, options, selected, onSelect
   return (
     <fieldset className="min-w-0">
       <legend className="mb-2 font-bold">{title}</legend>
-      <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
+      <div className={`grid gap-1.5 sm:gap-2 ${columns}`}>
         {options.map(({ value, label }) => (
           <button key={value} type="button" aria-pressed={value === selected} onClick={() => onSelect(value)}
             className="min-h-11 rounded-lg border border-divider bg-white text-[13px] font-medium hover:border-text-secondary aria-pressed:border-tag-dark aria-pressed:bg-tag-dark aria-pressed:font-semibold aria-pressed:text-white min-[360px]:text-sm sm:text-base">
@@ -127,7 +128,7 @@ export default function Discount() {
               </div>
             </div>
             <div>
-              <Choices title="기본 할인" options={baseOptions} selected={base} onSelect={setBase} />
+              <Choices title="기본 할인" columns="grid-cols-[1fr_1.4fr_2.7fr] sm:grid-cols-[1fr_1fr_1.7fr]" options={baseOptions} selected={base} onSelect={setBase} />
               {base !== 0 && <p className="mt-2 text-[13px] text-text-secondary">
                 {base === 30 ? "학생증을 제시해 주세요." : "개인사업자·프리랜서는 사업자등록증 또는 증빙이 필요해요."}
               </p>}
@@ -191,7 +192,7 @@ function Conditions() {
       <p className="mt-2 text-sm text-text-secondary">기본 할인 → 장기 할인 → 추가 할인 순서로 남은 금액에 적용해요.</p>
       <div className="mt-5 grid gap-x-12 lg:grid-cols-2">
         <div>
-          <Condition title="기본 할인" rate="학생 30% · 사업자 20%">
+          <Condition title="기본 할인" rate="학생 30% · 개인사업자·프리랜서 20%">
             <p>시네마 장비를 포함한 전 장비에 적용해요. 학생은 학생증, 개인사업자·프리랜서는 사업자등록증 또는 증빙을 제시해 주세요. 두 혜택 중 하나를 선택할 수 있어요.</p>
           </Condition>
           <Condition title="장기 대여" rate="최대 50%">

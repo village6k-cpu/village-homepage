@@ -14,7 +14,7 @@ const panels = banner.split('<div role="group"').slice(1);
 
 test("첫 배너는 짧은 할인 안내와 오른쪽 계산 카드만 보여 준다", () => {
   assert.match(panels[0], /aria-hidden="false"/);
-  for (const label of ["할인은 중복 적용됩니다", "학생 30%", "사업자 20%", "장기 최대 50%",
+  for (const label of ["할인은 중복 적용됩니다", "학생 30%", "개인사업자·프리랜서 20%", "장기 최대 50%",
     "재방문 10%", "49.6%", "50,400원"]) {
     assert.ok(panels[0].includes(label), label);
   }
@@ -23,12 +23,13 @@ test("첫 배너는 짧은 할인 안내와 오른쪽 계산 카드만 보여 �
   assert.match(panels[0], /href="\/discount"[^>]*>내 할인 계산해보기/);
 });
 
-test("할인과 무선 안내는 두 화면 모두 오른쪽 카드로 유지한다", () => {
+test("기존 배너 높이를 유지하고 오른쪽 카드는 데스크톱에서만 보여 준다", () => {
+  assert.match(banner, /h-\[480px\].*md:h-\[560px\]/);
   for(const [i,name] of ["할인 계산 예시","무선 송수신기 혜택"].entries()) {
     const card = panels[i].match(/<aside[^>]*>[\s\S]*?<\/aside>/)?.[0] ?? "";
     assert.ok(card.includes(name), name);
-    assert.doesNotMatch(card.match(/^<aside[^>]*>/)[0], /hidden|invisible/);
-    assert.match(panels[i], /grid-cols-\[minmax\(0,1fr\)_/);
+    assert.match(card.match(/^<aside[^>]*>/)[0], /hidden md:block/);
+    assert.equal((panels[i].match(/<a /g) ?? []).length, 1);
   }
   assert.match(panels[1], /무선 송수신기[\s\S]*추가 비용[\s\S]*₩0/);
 });
@@ -62,10 +63,9 @@ test("할인 뒤에 풀세트·FX3·부라노 배너가 이어지고 카톡과 �
   assert.match(panels[1], /풀세트 구성 업그레이드[\s\S]*무선 송수신기/);
   assert.match(panels[2], /FX3 M\/V 세트/);
   assert.match(panels[3], /부라노/);
-  for (const panel of panels) {
-    assert.ok(panel.includes('href="https://pf.kakao.com/_xhPMls"'));
-    assert.ok(panel.includes('href="https://pf.kakao.com/_xhPMls/friend"'));
-  }
+  assert.ok(panels[2].includes('href="https://pf.kakao.com/_xhPMls"'));
+  assert.ok(panels[3].includes('href="#products"'));
+  assert.ok(panels[0].includes("본인 1회 · 최대 2만원"));
   assert.ok(html.indexOf("많이 찾는 카메라") > html.indexOf(banner) + banner.length);
   assert.ok(html.includes("/images/products/a7s3-body.png"));
 });
@@ -103,6 +103,7 @@ test("할인 계산기는 조건 안내보다 장비 선택과 부가세 포함 
   const page = renderToStaticMarkup(React.createElement(Discount));
   const select = page.indexOf('aria-label="장비 선택"');
   const result = page.indexOf("예상 결제액");
+  assert.match(page, /<button[^>]*aria-pressed="false"[^>]*>개인사업자·프리랜서 20%<\/button>/);
   assert.ok(select > 0 && select < result && result < page.indexOf('id="conditions"'));
   assert.match(page, /aria-label="대여 일수"[^>]*value="1"/);
   assert.match(page, /예상 결제액[\s\S]*부가세 포함[\s\S]*55,000원/);
