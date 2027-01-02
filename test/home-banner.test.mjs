@@ -12,13 +12,16 @@ const html = renderToStaticMarkup(React.createElement(Home));
 const banner = html.match(/<main[^>]*>\s*(<section[\s\S]*?<\/section>)/)?.[1] ?? "";
 const panels = banner.split('<div role="group"').slice(1);
 
-test("첫 배너는 짧은 할인 안내와 오른쪽 계산 카드만 보여 준다", () => {
+test("첫 배너는 모바일에도 할인 태그 6개를 표시하고 재방문과 소개를 구분한다", () => {
   assert.match(panels[0], /aria-hidden="false"/);
-  for (const label of ["할인은 중복 적용됩니다", "학생 30%", "개인사업자·프리랜서 20%", "장기 최대 50%",
-    "재방문 10%", "49.6%", "50,400원"]) {
-    assert.ok(panels[0].includes(label), label);
-  }
-  assert.doesNotMatch(banner, /소개|중복 불가|쓸 수 없|자동 지급|쿠폰|md:hidden|3\/10/);
+  const copy = panels[0].split("<aside")[0];
+  assert.match(copy, /할인은 중복 적용됩니다/);
+  assert.deepEqual([...copy.matchAll(/<span[^>]*>([^<]+)<\/span>/g)].map(match => match[1]), [
+    "학생 30%", "개인사업자·프리랜서 20%", "장기 최대 50%", "재방문 10%", "소개 할인 5%", "히든 할인",
+  ]);
+  assert.match(copy, /재방문과 소개 중 택1/);
+  assert.match(panels[0], /49\.6%/);
+  assert.doesNotMatch(banner, /중복 불가|쓸 수 없|자동 지급|쿠폰|md:hidden|3\/10/);
   assert.equal(panels[0].split("50,400원").length, 2);
   assert.match(panels[0], /href="\/discount"[^>]*>내 할인 계산해보기/);
 });
