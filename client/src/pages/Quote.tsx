@@ -11,8 +11,8 @@ import { repeatEstimate } from "@/lib/repeatDates";
 import RentalActions from "@/components/RentalActions";
 import { newCustomerBenefit, referrerBenefit } from "@/lib/referral";
 import { formatPrice, splitProductTitle } from "@/lib/products";
-import { crewAd, findEquipment, inquiryHeading, trackAction } from "@/lib/rental";
-import { estimate, quoteText, setQuantity, updateQuote, useQuote } from "@/lib/quote";
+import { crewAd, findEquipment, inquiryHeading, inquiryUrl, trackAction } from "@/lib/rental";
+import { estimate, revisitLabel, revisitTerms, revisitUse, quoteText, setQuantity, updateQuote, useQuote } from "@/lib/quote";
 
 const input = "w-full min-w-0 rounded-lg border border-divider bg-white p-3 text-base focus:border-accent";
 const control = "grid h-10 w-10 place-items-center hover:text-accent disabled:opacity-30";
@@ -36,7 +36,7 @@ function EquipmentPicker() {
 
 export default function Quote() {
   const q = useQuote();
-  const { rows, daily, days, subtotal, net, gross, combinedGross, labels, long } = estimate(q);
+  const { rows, daily, days, subtotal, net, gross, revisitSavings, labels, long } = estimate(q);
   const sessions = q.sessions ?? [];
   const series = repeatEstimate(q, sessions);
   const [scheduled, setScheduled] = useState(!!(q.start || q.end || sessions.length));
@@ -108,27 +108,27 @@ export default function Quote() {
               <h2 className="font-bold">할인 선택</h2>
               <Link className="text-sm text-text-secondary underline underline-offset-4" href="/discount">할인 조건 보기</Link>
             </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <select aria-label="기본 할인" className={input} value={q.base} onChange={e=>updateQuote({base:Number(e.target.value)})}>
-                <option value="0">일반</option><option value="30">학생 30%</option><option value="20">개인사업자·프리랜서 20%</option>
-              </select>
-              <select aria-label="쿠폰 할인" className={input} value={q.coupon} onChange={e=>updateQuote({coupon:Number(e.target.value)})}>
-                <option value="0">쿠폰 없음</option><option value="5">3회 쿠폰 5%</option><option value="10">10회 쿠폰 10%</option>
-              </select>
-            </div>
+            <select aria-label="기본 할인" className={input} value={q.base} onChange={e=>updateQuote({base:Number(e.target.value)})}>
+              <option value="0">일반</option><option value="30">학생 30%</option><option value="20">개인사업자·프리랜서 20%</option>
+            </select>
             <fieldset className="mt-5 space-y-2.5 text-sm">
-              <legend className="mb-2 font-semibold">소개 할인 5%</legend>
-              {(["none", "received", "referred"] as const).map((kind, i) =>
+              <legend className="mb-2 font-semibold">추가 할인 <span className="font-normal text-text-secondary">· 하나만 선택</span></legend>
+              {(["none", "revisit", "received", "referred"] as const).map((kind, i) =>
                 <label key={kind} className="flex items-center gap-2 break-keep">
-                  <input type="radio" name="referral" className="h-4 w-4 shrink-0 accent-accent"
-                    checked={kind === (q.referral ? q.referrer ? "referred" : "received" : "none")}
-                    onChange={() => updateQuote({ referral: kind !== "none", referrer: kind === "referred" })} />
-                  {["해당 없음", newCustomerBenefit, referrerBenefit][i]}
+                  <input type="radio" name="benefit" className="h-4 w-4 shrink-0 accent-accent"
+                    checked={kind === (q.revisit ? "revisit" : q.referral ? q.referrer ? "referred" : "received" : "none")}
+                    onChange={() => updateQuote({ revisit: kind === "revisit", referral: kind === "received" || kind === "referred", referrer: kind === "referred" })} />
+                  {["해당 없음", revisitLabel + " · 혜택 보유자", newCustomerBenefit, referrerBenefit][i]}
                 </label>)}
             </fieldset>
+            <p className="mt-2 text-xs leading-relaxed text-text-secondary">
+              별도로 발급받은 쿠폰은 <a className="underline underline-offset-2" href={inquiryUrl} target="_blank" rel="noreferrer">카카오톡으로 적용 여부를 확인</a>해 주세요.
+            </p>
+            {q.revisit && <p className="mt-2 break-keep text-xs leading-relaxed text-text-secondary">
+              {revisitTerms} {revisitUse}
+            </p>}
             {q.referral && <p className="mt-2 text-xs leading-relaxed text-text-secondary">
               {q.referrer ? "신규 고객의 첫 대여가 확정되면 대여 한 건당 한 번씩 사용할 수 있어요." : q.referralCode ? "소개 코드 " + q.referralCode + " · 복사한 견적에 포함됩니다." : "첫 예약 때 소개자 이름을 알려주세요."}
-              {!!q.coupon && <strong className="block">쿠폰을 적용한 금액과 소개 할인까지 적용한 금액을 함께 보여드려요. 최종 할인은 상담 시 확인해 주세요.</strong>}
             </p>}
           </>}
         </section>
@@ -140,10 +140,10 @@ export default function Quote() {
               <p className="mt-2 flex justify-between gap-2 text-sm text-text-secondary"><span>{labels}</span><span className="shrink-0">−{formatPrice(subtotal-net)}</span></p>
               <p className="mt-3 flex justify-between text-sm font-semibold"><span>할인 후 대여료</span>{formatPrice(net)}</p>
               <div className="mt-5 flex flex-wrap items-center justify-between gap-1 border-t border-divider pt-4">
-                <span className="text-sm font-bold">{combinedGross !== undefined ? "쿠폰 적용 · 부가세 포함" : "부가세 포함"}</span><strong className="text-2xl text-accent">{formatPrice(gross)}</strong>
+                <span className="text-sm font-bold">{q.revisit ? "재방문 적용 시 · 부가세 포함" : "부가세 포함"}</span><strong className="text-2xl text-accent">{formatPrice(gross)}</strong>
               </div>
-              {combinedGross !== undefined && <p className="mt-2 flex flex-wrap justify-between gap-1 text-sm">
-                <span>소개 5%까지 적용 시 · 부가세 포함</span><strong>{formatPrice(combinedGross)}</strong>
+              {revisitSavings > 0 && <p className="mt-2 text-sm text-text-secondary">
+                재방문 혜택으로 {formatPrice(revisitSavings)} 절약 · 부가세 포함
               </p>}
             </div>
             <p className="mt-2 break-keep text-xs leading-relaxed text-text-secondary">보유 수량과 할인 자격에 따라 달라질 수 있어요. 예약은 상담 후 확정됩니다.</p>

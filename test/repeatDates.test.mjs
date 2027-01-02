@@ -15,24 +15,25 @@ test("기본 견적은 추가 기간이 없으면 그대로 사용", () => {
 
 test("날짜순으로 추가 표시하고 각 대여에 따로 장기 할인과 부가세 계산", () => {
   const dates = [session(12, 15), session(5, 7)];
-  const quote = { ...q, base: 20, coupon: 5 };
+  const quote = { ...q, base: 20, revisit: true };
   const { total, append, error } = repeatEstimate(quote, dates);
   assert.equal(error, "");
-  assert.equal(total, 25080 + 47520 + 63360);
-  assert.match(append, /2회차 +2027-01-05[\s\S]*47,520원[\s\S]*3회차 +2027-01-12[\s\S]*63,360원[\s\S]*135,960원/);
+  assert.equal(total, 23760 + 47520 + 63360);
+  assert.match(append, /2회차 +2027-01-05[\s\S]*47,520원[\s\S]*3회차 +2027-01-12[\s\S]*63,360원[\s\S]*134,640원/);
   assert.deepEqual(dates, [session(12, 15), session(5, 7)]);
-  assert.equal(quote.coupon, 5);
+  assert.equal(quote.revisit, true);
 });
 
-test("소개 코드와 쿠폰을 중복 사용하지 않고 첫 대여의 조건부 금액만 별도로 표시", () => {
+test("소개 할인은 첫 일정에서만 반영하고 이전 저장 쿠폰을 합산하지 않는다", () => {
   const referred = { ...q, referral: true, referralCode: "abcde".repeat(4) };
   for (const referrer of [false, true]) {
     assert.equal(repeatEstimate({ ...referred, referrer }, [session(5, 6)]).total, 31350 + 33000);
   }
   const both = { ...referred, coupon: 10 };
   const { total, append } = repeatEstimate(both, [session(5, 6)]);
-  assert.equal(total, 29700 + 33000);
-  assert.match(append, /62,700원[\s\S]*61,220원/);
+  assert.equal(total, 31350 + 33000);
+  assert.match(append, /64,350원/);
+  assert.doesNotMatch(append, /소개 5%까지/);
   assert.equal((quoteText(both, "문의") + append).split(referred.referralCode).length, 2);
 });
 

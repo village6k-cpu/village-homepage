@@ -28,8 +28,8 @@ export default function DiscountHighlight() {
           </div>
           <div className="bg-surface-container-low p-8 border-t-4 border-blue-500 rounded-sm">
             <span className="text-blue-500 text-xs font-bold font-label tracking-widest uppercase mb-4 block">Loyalty</span>
-            <h3 className="text-2xl font-black mb-2">3/10 쿠폰</h3>
-            <p className="text-on-surface-variant text-sm font-medium">3회 5% · 10회 10% 추가 혜택</p>
+            <h3 className="text-2xl font-black mb-2">재방문 10%</h3>
+            <p className="text-on-surface-variant text-sm font-medium">첫 유료 대여 완료 후 반납일부터 30일 · 본인 1회 · 최대 2만원</p>
           </div>
           <div className="bg-surface-container-low p-8 border-t-4 border-emerald-500 rounded-sm">
             <span className="text-emerald-500 text-xs font-bold font-label tracking-widest uppercase mb-4 block">Referral</span>
@@ -43,7 +43,7 @@ export default function DiscountHighlight() {
           </div>
         </div>
         <div className="flex flex-col items-center gap-8">
-          <p className="text-primary-container font-black text-xl">할인은 전부 중복 적용됩니다</p>
+          <p className="text-primary-container font-black text-xl">재방문 혜택은 다른 쿠폰이나 소개 할인과 함께 쓸 수 없어요.</p>
           <div className="flex flex-col sm:flex-row gap-4 w-full justify-center">
             <Link href="/discount" className="px-8 py-4 border border-outline-variant font-bold hover:bg-surface-container transition-colors text-center">
               내 할인 직접 계산해보기 →

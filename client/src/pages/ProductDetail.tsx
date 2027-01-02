@@ -178,7 +178,7 @@ export default function ProductDetail() {
                 </div>
                 <div className="flex items-center gap-2 text-sm">
                   <span className="text-accent">✓</span>
-                  <span className="text-text-secondary">할인 중복 적용 가능 (학생/사업자/장기/소개)</span>
+                  <span className="text-text-secondary">학생·사업자 중 택1 + 장기 할인 가능 · 재방문·소개 중 택1</span>
                 </div>
               </div>
 

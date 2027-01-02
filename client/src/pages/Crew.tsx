@@ -12,9 +12,9 @@ import { inquiryHeading } from "@/lib/rental";
 
 export default function Crew() {
   const q = useQuote();
-  const { rows, days, gross, labels, combinedGross } = estimate(q);
-  // 다회 견적과 쿠폰·소개 중복은 상세 화면에서 회차와 두 금액을 모두 확인한다.
-  const simple = !!days && !q.sessions?.length && combinedGross === undefined;
+  const { rows, days, gross, labels } = estimate(q);
+  // 여러 일정은 상세 화면에서 각 회차 금액을 확인한다.
+  const simple = !!days && !q.sessions?.length;
   const message = simple ? quoteText(q, inquiryHeading, true) : "";
   const total = simple ? formatPrice(gross) : "일정·할인 확인";
 

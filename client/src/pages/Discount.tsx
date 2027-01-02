@@ -7,7 +7,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { newCustomerBenefit, referrerBenefit, referralDetails } from "@/lib/referral";
 import { products, categories } from "@/lib/products";
-import { rentalTerms, updateQuote, useQuote } from "@/lib/quote";
+import { emptyQuote, estimate, rentalTerms, revisitLabel, revisitTerms, revisitUse, updateQuote, useQuote } from "@/lib/quote";
 import { inquiryUrl, trackAction } from "@/lib/rental";
 import { Link } from "wouter";
 
@@ -19,13 +19,7 @@ const BD = [
   { n: '개인사업자/프리랜서 20%', r: 0.2 },
   { n: '없음', r: 0 },
 ];
-const LT = rentalTerms.map(t => ({ n: t.rate ? t.label + " " + t.rate + "%" : "없음", r: t.rate/100 }));
-const EX = [
-  { n: '3회 쿠폰 5%', r: 0.05 },
-  { n: '10회 쿠폰 10%', r: 0.1 },
-  { n: '소개 리워드 5%', r: 0.05 },
-];
-
+const LT = rentalTerms.map(t => t.rate ? t.label + " " + t.rate + "%" : "없음");
 export default function Discount() {
   const quote = useQuote();
   const [selCat, setSelCat] = useState<string | null>(null);
@@ -33,30 +27,20 @@ export default function Discount() {
   const [selBase, setSelBase] = useState<number | null>(null);
   const [selLt, setSelLt] = useState<number | null>(null);
   const [referrer, setReferrer] = useState(false);
-  const [selEx, setSelEx] = useState<Set<number>>(new Set());
-
-  const toggleEx = (i: number) => {
-    const next = new Set(selEx);
-    if (next.has(i)) next.delete(i);
-    else {
-      if (i < 2) next.delete(1 - i);
-      next.add(i);
-    }
-    setSelEx(next);
-  };
-
-  // 계산
+  const [extra, setExtra] = useState<"revisit" | "referral" | null>(null);
   const eq = selCat && selEq !== null ? ED[selCat][selEq] : null;
-  let finalPrice = eq ? eq.p : 0;
-  const names: string[] = [];
-  if (eq) {
-    if (selBase !== null && BD[selBase].r > 0) { finalPrice *= (1 - BD[selBase].r); names.push(BD[selBase].n); }
-    if (selLt !== null && LT[selLt].r > 0) { finalPrice *= (1 - LT[selLt].r); names.push(LT[selLt].n); }
-    selEx.forEach(i => { finalPrice *= (1 - EX[i].r); names.push(EX[i].n); });
-    finalPrice = Math.round(finalPrice);
-  }
-  const savings = eq ? eq.p - finalPrice : 0;
-  const pct = eq && eq.p > 0 ? ((1 - finalPrice / eq.p) * 100).toFixed(1) : "0";
+  const settings = {
+    days: rentalTerms[selLt ?? 0].days,
+    base: Math.round(BD[selBase ?? 2].r * 100),
+    revisit: extra === "revisit", referral: extra === "referral",
+    referrer: extra === "referral" && referrer,
+  };
+  // 장기 요금 구간의 첫 일수로 계산한다. 한도는 일 단가가 아니라 견적 총액 기준이다.
+  const selection = { ...emptyQuote, ...settings, items: eq ? { [eq.id]: 1 } : {} };
+  const { gross: finalPrice, labels, revisitSavings } = estimate(selection);
+  const original = estimate({ ...selection, base: 0, revisit: false, referral: false }).gross;
+  const savings = original - finalPrice;
+  const pct = original > 0 ? (savings / original * 100).toFixed(1) : "0";
 
   return (
     <div className="bg-bg-primary text-text-primary">
@@ -67,14 +51,14 @@ export default function Discount() {
         <div className="py-14 md:py-20 text-center border-b border-divider px-6">
           <div className="text-[11px] tracking-[0.25em] font-medium text-text-muted uppercase">Camera Village</div>
           <h1 className="text-4xl md:text-5xl font-bold mt-4 tracking-tight leading-[1.1]">
-            빌리지 할인이<br /><span className="text-accent">더 커졌습니다</span>
+            빌리지 할인 안내<br /><span className="text-accent">첫 대여 후 재방문 10%</span>
           </h1>
-          <div className="text-sm md:text-base mt-3 text-text-muted">전부 중복 적용 · 보증금 없음 · 선결제 없음</div>
+          <div className="text-sm md:text-base mt-3 text-text-muted">반납일부터 30일 · 본인 1회 · 최대 2만원</div>
           {/* 카테고리 라벨 — 단색 통일된 outline chip (5색 무지개 X) */}
           <div className="flex flex-wrap gap-1.5 justify-center mt-5 max-w-md mx-auto">
             <span className="px-3 py-1 rounded-md text-xs font-medium border border-divider bg-white text-text-secondary">학생 30%</span>
             <span className="px-3 py-1 rounded-md text-xs font-medium border border-divider bg-white text-text-secondary">사업자 20%</span>
-            <span className="px-3 py-1 rounded-md text-xs font-medium border border-divider bg-white text-text-secondary">3/10 쿠폰</span>
+            <span className="px-3 py-1 rounded-md text-xs font-medium border border-divider bg-white text-text-secondary">재방문 10%</span>
             <span className="px-3 py-1 rounded-md text-xs font-medium border border-divider bg-white text-text-secondary">소개 리워드</span>
             <span className="px-3 py-1 rounded-md text-xs font-medium border border-divider bg-white text-text-secondary">히든 할인</span>
           </div>
@@ -86,7 +70,7 @@ export default function Discount() {
             <StatCard label="학생" value="30%" color="#D4A017" note="학생증 제시" />
             <StatCard label="개인사업자 / 프리랜서" value="20%" color="#D4A017" note="사업자등록증 또는 증빙" />
           </div>
-          <InfoBox items={["전 장비 적용 (시네마 장비 포함)", "장기·쿠폰·소개 할인과 중복 가능"]} />
+          <InfoBox items={["전 장비 적용 (시네마 장비 포함)", "장기 할인과 함께 적용할 수 있어요."]} />
         </Section>
 
         {/* 02 장기 */}
@@ -103,13 +87,12 @@ export default function Discount() {
           </table>
         </Section>
 
-        {/* 03 쿠폰 */}
-        <Section num="03" numColor="text-blue-500" title="3/10 쿠폰" sub="이용할수록 추가 할인 자동 발급">
+        <Section num="03" numColor="text-blue-500" title="첫 대여 후 재방문 혜택" sub={revisitTerms}>
           <div className="grid grid-cols-2 gap-3 mb-3">
-            <StatCard label="3회 이용" value="5%" color="#3B82F6" note="쿠폰 자동 발급" />
-            <StatCard label="10회 이용" value="10%" color="#3B82F6" note="쿠폰 자동 발급" />
+            <StatCard label="다음 대여 할인" value="10%" color="#3B82F6" note="최대 2만원" />
+            <StatCard label="반납일부터" value="30일" color="#3B82F6" note="본인 1회" />
           </div>
-          <AccentBox color="blue" title="기본 할인과 중복 적용" desc="유효기간 2개월 · 학생/사업자/장기 할인 위에 추가로 적용" />
+          <AccentBox color="blue" title="결제 전 확인" desc={revisitUse} />
         </Section>
 
         {/* 04 소개 */}
@@ -131,18 +114,18 @@ export default function Discount() {
         </Section>
 
         {/* 예시 */}
-        <Section num="EXAMPLE" numColor="text-orange-500" title="할인은 중복됩니다" sub="학생·사업자 할인에 장기 할인과 쿠폰, 소개 할인 중복 적용">
+        <Section num="EXAMPLE" numColor="text-orange-500" title="재방문 할인 예시" sub="다른 쿠폰 없이 재방문 혜택을 사용할 때의 부가세 포함 금액입니다.">
           <CalcExample
-            label="FX3 · 학생 + 10회 쿠폰"
-            original={50000}
-            tags={[{ n: "학생 30%", c: "orange" }, { n: "10회 쿠폰", c: "blue" }]}
-            result={31500} pct="-37%"
+            label="FX3 바디 1일 · 학생 할인 후 재방문"
+            original={55000}
+            tags={[{ n: "학생 30%", c: "orange" }, { n: "재방문 10%", c: "blue" }]}
+            result={34650} pct="-37%"
           />
           <CalcExample
-            label="FX3 · 학생 + 6~9일 장기 + 소개"
-            original={50000}
-            tags={[{ n: "학생", c: "orange" }, { n: "장기 35%", c: "orange" }, { n: "소개 5%", c: "green" }]}
-            result={21613} pct="-56.8%"
+            label="대여료 30만원 · 할인 한도 적용"
+            original={300000}
+            tags={[{ n: "재방문 최대 2만원", c: "blue" }]}
+            result={280000} pct="−2만원"
           />
         </Section>
 
@@ -150,7 +133,7 @@ export default function Discount() {
         <div className="px-6 py-8 max-w-xl mx-auto" style={{ borderTop: "1px solid #DEDBD5" }}>
           <div className="text-[11px] tracking-[0.15em] font-semibold text-text-muted mb-2 uppercase">Calculator</div>
           <div className="text-2xl font-bold mb-1 font-headline">내 할인 직접 계산</div>
-          <div className="text-sm mb-5" style={{ color: "#999999" }}>장비 선택 → 할인 적용 → 최종 가격 확인</div>
+          <div className="text-sm mb-5" style={{ color: "#999999" }}>장비 한 개의 대여 기간과 할인 조건을 선택하세요.</div>
 
           {/* 카테고리 탭 */}
           <div className="text-xs mb-1.5" style={{ color: "#999999" }}>장비 카테고리</div>
@@ -181,7 +164,7 @@ export default function Discount() {
                 <>
                   <option value="">장비를 선택하세요</option>
                   {ED[selCat].map((e, i) => (
-                    <option key={i} value={i}>{e.n}  ·  ₩{e.p.toLocaleString()}/일</option>
+                    <option key={i} value={i}>{e.n}  ·  ₩{e.p.toLocaleString()}/일 (부가세 별도)</option>
                   ))}
                 </>
               )}
@@ -207,34 +190,37 @@ export default function Discount() {
           {/* 장기 대여 (택1) */}
           <div className="text-xs mb-1.5" style={{ color: "#999999" }}>장기 대여 (택1)</div>
           <div className="flex flex-wrap gap-1.5 mb-4">
-            {LT.map((d, i) => (
+            {LT.map((label, i) => (
               <button key={i} onClick={() => setSelLt(selLt === i ? null : i)}
                 className={`px-3 py-2 rounded-md text-xs transition-colors border ${
                   selLt === i
                     ? "bg-text-primary text-white border-text-primary font-medium"
                     : "bg-bg-primary border-divider text-text-secondary hover:border-text-primary hover:text-text-primary"
                 }`}>
-                {d.n}
+                {label}
               </button>
             ))}
           </div>
 
-          {/* 추가 할인 (쿠폰 1장과 소개 할인 중복 선택 가능) */}
-          <div className="text-xs mb-1.5" style={{ color: "#999999" }}>추가 할인 (쿠폰 1장과 소개 할인 중복 선택 가능)</div>
-          <div className="flex flex-wrap gap-1.5 mb-4">
-            {EX.map((d, i) => (
-              <button key={i} onClick={() => toggleEx(i)}
+          <div className="text-xs mb-1.5 text-text-secondary">추가 할인 (택1)</div>
+          <div className="flex flex-wrap gap-1.5 mb-3">
+            {(["revisit", "referral"] as const).map(kind => (
+              <button key={kind} aria-pressed={extra === kind}
+                onClick={() => setExtra(extra === kind ? null : kind)}
                 className={`px-3 py-2 rounded-md text-xs transition-colors border ${
-                  selEx.has(i)
+                  extra === kind
                     ? "bg-accent/10 text-accent border-accent font-medium"
                     : "bg-bg-primary border-divider text-text-secondary hover:border-text-primary hover:text-text-primary"
                 }`}>
-                {d.n}
+                {kind === "revisit" ? revisitLabel : "소개 할인 5%"}
               </button>
             ))}
           </div>
+          {extra === "revisit" && <p className="mb-3 break-keep text-xs leading-relaxed text-text-secondary">
+            지급받은 혜택이 있을 때의 예상액입니다. {revisitUse}
+          </p>}
 
-          {selEx.has(2) && <fieldset className="mb-3 space-y-2 text-sm text-text-secondary">
+          {extra === "referral" && <fieldset className="mb-3 space-y-2 text-sm text-text-secondary">
             <legend className="sr-only">소개 할인 대상</legend>
             {[newCustomerBenefit, referrerBenefit].map((text, i) => (
               <label key={text} className="flex items-center gap-2 break-keep">
@@ -246,26 +232,27 @@ export default function Discount() {
           </fieldset>}
 
           {/* 결과 카드 — 가운데 정렬 + 큰 가격 강조 */}
-          <div className="rounded-lg p-5 text-center mt-4 min-h-[80px] bg-white border border-divider">
+          <div className="rounded-lg p-5 text-center mt-4 min-h-[80px] bg-white border border-divider" aria-live="polite">
             {eq ? (
               <>
-                <div className="text-xs mb-1.5 text-text-muted">{eq.n}</div>
+                <div className="text-xs mb-1.5 text-text-muted">{eq.n} · {settings.days}일 합계 · 부가세 포함</div>
                 {savings > 0 ? (
                   <>
-                    <div className="text-sm line-through font-headline text-text-muted tabular-nums">₩{eq.p.toLocaleString()}</div>
+                    <div className="text-sm line-through font-headline text-text-muted tabular-nums">₩{original.toLocaleString()}</div>
                     <div className="text-4xl font-bold font-headline tracking-tight my-1 tabular-nums" style={{ color: "#E8593C" }}>
                       ₩{finalPrice.toLocaleString()}
                     </div>
                     <div className="inline-block text-sm font-bold text-accent tabular-nums">−{pct}%</div>
                     <div className="mt-3 pt-3 text-xs text-text-secondary border-t border-divider">
                       <strong className="text-text-primary">₩{savings.toLocaleString()}</strong> 절약
-                      {names.length > 0 && <span className="text-text-muted"> · {names.join(" · ")}</span>}
+                      <span className="text-text-muted"> · {labels}</span>
+                      {revisitSavings > 0 && <div className="mt-1">재방문 할인액 {revisitSavings.toLocaleString()}원 포함</div>}
                     </div>
                   </>
                 ) : (
                   <>
                     <div className="text-4xl font-bold font-headline tracking-tight my-1 tabular-nums text-text-primary">
-                      ₩{eq.p.toLocaleString()}
+                      ₩{original.toLocaleString()}
                     </div>
                     <div className="text-xs text-text-muted">정가 · 할인을 선택해보세요</div>
                   </>
@@ -276,19 +263,11 @@ export default function Discount() {
             )}
           </div>
           {eq && <div className="mt-3 text-center">
-            <p className="mb-3 text-xs text-text-secondary">1일 대여료 기준 · 부가세 별도</p>
-            {selEx.has(2) && selEx.size > 1 && <p className="mb-3 break-keep text-xs leading-relaxed text-text-secondary">
-              쿠폰과 소개 할인을 함께 적용한 예상 금액입니다. 최종 할인은 상담 시 확인해 주세요.
-            </p>}
+            <p className="mb-3 text-xs text-text-secondary">선택한 기간 구간의 첫 일수로 계산했어요. 정확한 일정은 내 견적에서 조정하세요.</p>
             <Link href="/quote" className="block rounded-lg bg-tag-dark p-3 text-sm font-bold text-white" onClick={() => {
               const isEmpty = !Object.keys(quote.items).length;
-              const settings = isEmpty ? {
-                days: rentalTerms[selLt ?? 0].days, start: "", end: "",
-                base: Math.round(BD[selBase ?? 2].r * 100),
-                coupon: selEx.has(0) ? 5 : selEx.has(1) ? 10 : 0, referral: selEx.has(2), referrer: selEx.has(2) && referrer,
-              } : {};
               if (!quote.items[eq.id]) {
-                updateQuote({ ...settings, items: { ...quote.items, [eq.id]: 1 } });
+                updateQuote({ ...(isEmpty ? { ...settings, start: "", end: "" } : {}), items: { ...quote.items, [eq.id]: 1 } });
                 trackAction("QuoteAdd");
               }
             }}>
@@ -383,7 +362,7 @@ function CalcExample({ label, original, tags, result, pct }: { label: string; or
         <span className="line-through tabular-nums">₩{original.toLocaleString()}</span>
         {tags.map((t, i) => (
           <span key={i}>
-            <span className="text-text-muted mx-0.5">×</span>
+            <span className="text-text-muted mx-0.5">·</span>
             <span className="text-text-secondary">{t.n}</span>
           </span>
         ))}

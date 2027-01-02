@@ -13,7 +13,7 @@ function valid(value: string) {
 const display = (date: string) => date.replace("T", " ");
 
 export function repeatDetails(q: Quote, sessions: Session[]) {
-  const empty = (error: string) => ({ error, lines: [] as string[], total: null, combined: null });
+  const empty = (error: string) => ({ error, lines: [] as string[], total: null });
   if (!sessions.length) return empty("");
   if (sessions.length > maxExtraDates) return empty("추가 일정은 " + maxExtraDates + "개까지 입력할 수 있어요.");
   const first = estimate(q);
@@ -37,22 +37,20 @@ export function repeatDetails(q: Quote, sessions: Session[]) {
 
   let total = first.gross;
   const lines = dates.slice(1).map(({ start, end }, index) => {
-    const { days, gross } = estimate({ ...q, start, end, coupon: 0, referral: false });
+    const { days, gross } = estimate({ ...q, start, end, revisit: false, referral: false });
     total += gross;
     return (index + 2) + "회차  " + display(start) + " ~ " + display(end) + " · " + days + "일 · " + formatPrice(gross);
   });
-  const combined = first.combinedGross === undefined ? null : total - first.gross + first.combinedGross;
-  return { error: "", lines, total, combined };
+  return { error: "", lines, total };
 }
 
 export function repeatEstimate(q: Quote, sessions: Session[]) {
-  const { error, lines, total, combined } = repeatDetails(q, sessions);
+  const { error, lines, total } = repeatDetails(q, sessions);
   if (total === null) return { error, append: "", total };
   const append = [
     "", "", "같은 장비로 아래 일정도 각각 대여하고 싶습니다.",
     ...lines,
     "전체 " + (sessions.length + 1) + "회 예상액(부가세 포함) " + formatPrice(total),
-    ...(combined === null ? [] : ["첫 일정에 소개 5%까지 적용 시 전체 " + formatPrice(combined)]),
     "각 일정의 대여 가능 여부와 최종 금액을 확인해 주세요.",
   ].join("\n");
   return { error, append, total };

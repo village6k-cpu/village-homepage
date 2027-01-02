@@ -11,19 +11,12 @@ test("FX3·렌즈·짐벌과 학생 할인 및 부가세", () => {
   assert.equal(result.gross, 84700);
   assert.match(quoteText(q,"문의"), /RS4 프로 × 1[\s\S]*84,700원/);
 });
-test("배너 할인 예시와 수량, 장기 경계, 쿠폰 및 소개", () => {
+test("배너 할인 예시와 수량, 장기 경계 및 소개", () => {
   const q = { ...emptyQuote, items:{71:2}, base:30, days:5, referral:true };
   assert.equal(estimate(q).net, 53200*5);
   assert.equal(estimate(q).gross, 292600);
   for (const [days, rate] of [[1,0],[2,10],[3,20],[5,20],[6,35],[9,35],[10,40],[14,40],[15,45],[19,45],[20,50]])
     assert.equal(estimate({...q,days}).long,rate);
-  const coupon = estimate({...q, coupon:10});
-  assert.equal(coupon.net, 252000);
-  assert.equal(coupon.gross, 277200);
-  assert.equal(coupon.combinedGross, 263340);
-  assert.match(quoteText({...q, coupon:10}, "문의"),/277,200원[\s\S]*263,340원[\s\S]*확인 부탁드립니다/);
-  assert.equal(estimate(q).combinedGross, undefined);
-  assert.match(coupon.labels,/별도 문의/);
   assert.equal(estimate({...q,items:{106:1},days:1}).gross,18290);
 });
 test("한국 시간 27시간 초과 및 잘못된 기간은 견적 복사 제외", () => {
@@ -65,4 +58,44 @@ test("소개받은 고객과 소개한 분을 문의 문구로 구분하되 각�
   assert.match(quoteText(first,"문의"), /소개받은 신규 고객/);
   assert.match(quoteText(returning,"문의"), /신규 고객을 소개했습니다/);
   assert.doesNotMatch(quoteText(returning,"문의"),/소개자 성함/);
+});
+
+test("회차 쿠폰이 저장돼 있어도 재방문 혜택으로 바뀌지 않고 장비와 할인은 유지", () => {
+  const q = { ...emptyQuote, items:{71:1}, base:20 };
+  for (const coupon of [5,10]) {
+    const saved = cleanQuote({...q,coupon});
+    assert.deepEqual(saved,q);
+    assert.equal(estimate(saved).gross,44000);
+    assert.doesNotMatch(quoteText(saved,"문의"),/쿠폰|재방문/);
+  }
+  assert.equal(cleanQuote({...q,revisit:"false"}).revisit,false);
+  assert.equal(cleanQuote({...emptyQuote,revisit:true}).revisit,false);
+});
+test("재방문 10%는 실제 계약서처럼 부가세 포함 건당 최대 2만원이며 결제 전 확인", () => {
+  const q={...emptyQuote,items:{71:1},revisit:true};
+  assert.equal(estimate(q).gross,49500);
+  assert.equal(estimate({...q,base:30}).gross,34650);
+  assert.equal(estimate({...q,base:20}).gross,39600);
+  const big={...q,items:{71:2},days:5,base:30};
+  assert.equal(estimate(big).gross,288000);
+  assert.equal(estimate(big).revisitSavings,20000);
+  assert.match(quoteText(big,"문의"),/재방문.*10%.*확인[\s\S]*288,000원/);
+  for (const n of [1,2,3,4,5,10]) {
+    for (const days of [1,2,3,6,10,15,20]) {
+      const x={...q,items:{106:n},base:30,days};
+      const before=estimate({...x,revisit:false}).gross;
+      const {gross, revisitSavings}=estimate(x);
+      assert.ok(before-gross<=20000);
+      assert.equal(revisitSavings,before-gross);
+      assert.equal(gross%10,0);
+      assert.ok(Math.abs(gross-Math.max(before*0.90,before-20000))<=10);
+    }
+  }
+});
+test("소개 링크와 재방문을 중복 계산하지 않고 소개 정보를 보존", () => {
+  const q={...emptyQuote,items:{71:1},referral:true,referralCode:"ab".repeat(10),revisit:true};
+  assert.equal(cleanQuote(q).revisit,false);
+  assert.equal(estimate(q).gross,52250);
+  assert.ok(quoteText(q,"문의").includes(q.referralCode));
+  assert.doesNotMatch(quoteText(q,"문의"),/재방문/);
 });

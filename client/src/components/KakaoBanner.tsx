@@ -66,8 +66,7 @@ export default function KakaoBanner() {
           </span>
           <span style={{ color: "oklch(0.82 0 0)" }}>|</span>
           <span>
-            📅 장기 할인 최대 <strong style={{ color: "oklch(0.55 0.2 27)" }}>~50%</strong> · 단골 추가 <strong style={{ color: "oklch(0.55 0.2 27)" }}>10~20%</strong>
-            &nbsp;(중복 가능)
+            📅 장기 할인 최대 <strong style={{ color: "oklch(0.55 0.2 27)" }}>50%</strong> · 첫 유료 대여 완료 후 재방문 10% (최대 2만원, 반납일부터 30일 내 본인 1회)
           </span>
         </div>
       </div>

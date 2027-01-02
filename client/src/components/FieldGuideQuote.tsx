@@ -34,7 +34,7 @@ export default function FieldGuideQuote({ slug, days, budget, onKit }: NonNullab
         </p>
       )}
       <p className="break-keep text-sm leading-7 text-text-secondary">
-        부가세 포함, 쿠폰과 소개 할인을 제외한 금액입니다. 할인 증빙과 추가 장비, 재고는 예약 전에 확인해 주세요.
+        부가세 포함, 재방문·소개 할인 및 쿠폰을 제외한 금액입니다. 할인 증빙과 추가 장비, 재고는 예약 전에 확인해 주세요.
       </p>
       <Link onClick={onKit} href={`/packages/${kit.slug}`} className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-accent hover:underline">
         {kit.title} 구성으로 견적 보기 <span aria-hidden="true">→</span>

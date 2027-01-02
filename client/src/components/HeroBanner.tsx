@@ -9,16 +9,16 @@ import { formatPrice } from "@/lib/products";
 const slides = [
   {
     type: "solid" as const,
-    title: "할인은 중복 적용됩니다",
+    title: "첫 대여 후, 다음 대여 10% 할인",
     badges: [
       { label: "학생 30%" },
       { label: "사업자 20%" },
       { label: "장기 최대 50%" },
-      { label: "3/10 쿠폰" },
+      { label: "재방문 10%" },
       { label: "소개 +5%" },
       { label: "히든 할인" },
     ],
-    notice: "학생·사업자 중 택1 | 할인은 곱하기로 순차 적용됩니다",
+    notice: "학생·사업자 중 택1 · 재방문 혜택은 다른 쿠폰 및 소개 할인과 중복 불가",
     bottomNote: "배터리 + SD카드 무료 포함 · 보증금 없음 · 선결제 없음",
     cta: "내 할인 계산해보기",
     link: "/discount",
@@ -66,12 +66,11 @@ const slides = [
 // 할인계산기와 같은 방식으로 적용 가능한 할인만 순차 계산한다.
 const example = [
   { name: "학생 할인", pct: 30 },
-  { name: "장기 할인 (5회차)", pct: 20 },
+  { name: "장기 할인 (5일)", pct: 20 },
   { name: "소개 할인", pct: 5 },
-  { name: "히든 할인", pct: null },
 ];
 const base = 100000;
-const total = Math.round(example.reduce((price, item) => price * (1 - (item.pct ?? 0) / 100), base));
+const total = Math.round(example.reduce((price, item) => price * (1 - item.pct / 100), base));
 const savings = ((1 - total / base) * 100).toFixed(1);
 
 function DiscountCalcCard() {
@@ -84,7 +83,7 @@ function DiscountCalcCard() {
       width: "100%",
     }}>
       <p style={{ fontSize: "12px", color: "rgba(255,255,255,0.75)", marginBottom: "14px" }}>
-        할인 시뮬레이션 (예시)
+        첫 대여 시 소개 할인 예시
       </p>
 
       {example.map((item, i) => (
@@ -100,15 +99,15 @@ function DiscountCalcCard() {
             alignItems: "center",
             padding: "10px 14px",
             borderRadius: "6px",
-            background: item.pct !== null ? "rgba(232, 89, 60, 0.15)" : "rgba(255, 255, 255, 0.04)",
-            border: item.pct !== null ? "1px solid rgba(232, 89, 60, 0.3)" : "1px solid rgba(255, 255, 255, 0.06)",
+            background: "rgba(232, 89, 60, 0.15)",
+            border: "1px solid rgba(232, 89, 60, 0.3)",
           }}>
             <span style={{ fontSize: "12px", color: "rgba(255,255,255,0.7)" }}>{item.name}</span>
             <span style={{
               fontSize: "14px",
               fontWeight: 700,
-              color: item.pct !== null ? "#E8593C" : "rgba(255,255,255,0.3)",
-            }}>{item.pct ?? "?"}%</span>
+              color: "#E8593C",
+            }}>{item.pct}%</span>
           </div>
         </div>
       ))}
@@ -262,6 +261,10 @@ export default function HeroBanner() {
                           </span>
                         ))}
                       </div>
+                      {index === 0 && <p className="mb-3 text-sm font-semibold leading-relaxed text-white sm:text-base">
+                        첫 유료 대여 본인 확인·반납·결제 완료 시 자동 지급<br />
+                        반납일부터 30일 · 본인 1회 · 최대 2만원
+                      </p>}
                       {index === 0 && (
                         <p className="mb-2 text-xs font-medium leading-relaxed text-white/90 sm:text-sm">
                           {newCustomerBenefit}<br />{referrerBenefit}
@@ -271,7 +274,7 @@ export default function HeroBanner() {
                       <p className="text-xs leading-relaxed text-white/75 sm:text-sm">{slide.bottomNote}</p>
                       {index === 0 && (
                         <p className="mt-3 text-sm font-semibold md:hidden">
-                          학생 30% · 장기 20% · 소개 5% 적용 예시<br />
+                          첫 대여 예시 · 학생 30% · 장기 20% · 소개 5%<br />
                           {formatPrice(base)} → {formatPrice(total)} ({savings}% 할인)
                         </p>
                       )}

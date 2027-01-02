@@ -5,7 +5,7 @@ export type Quote = {
   items: Record<number, number>;
   days: number;
   base: number;
-  coupon: number;
+  revisit: boolean;
   referral: boolean;
   referralCode?: string;
   referrer?: boolean;
@@ -13,7 +13,7 @@ export type Quote = {
   start: string;
   end: string;
 };
-export const emptyQuote: Quote = { items: {}, days: 1, base: 0, coupon: 0, referral: false, start: "", end: "" };
+export const emptyQuote: Quote = { items: {}, days: 1, base: 0, revisit: false, referral: false, start: "", end: "" };
 export const rentalTerms = [
   { days: 1, label: "1일", rate: 0 }, { days: 2, label: "2일", rate: 10 },
   { days: 3, label: "3~5일", rate: 20 }, { days: 6, label: "6~9일", rate: 35 },
@@ -30,13 +30,15 @@ export function cleanQuote(input: Partial<Quote> | null): Quote {
     const qty = input?.items?.[p.id] ?? 0;
     if (p.tag !== "입고예정" && validCount(qty)) items[p.id] = qty;
   }
-  const { days = 1, base = 0, coupon = 0, referral, start, end } = input ?? {};
+  const { days = 1, base = 0, revisit, referral, start, end } = input ?? {};
   const sessions = Array.isArray(input?.sessions) && input.sessions.length <= 4
     ? input.sessions.map(s => ({ start: validDate(s?.start) ? s.start : "", end: validDate(s?.end) ? s.end : "" })) : [];
   return {
     ...(sessions.length && Object.keys(items).length ? {sessions} : {}),
     items, days: validCount(days) ? days : 1, base: [20,30].includes(base) ? base : 0,
-    coupon: [5,10].includes(coupon) ? coupon : 0, referral: referral === true,
+    // 이전 저장값의 회차 쿠폰은 새 혜택으로 승계하지 않는다.
+    revisit: revisit === true && referral !== true && Object.keys(items).length > 0,
+    referral: referral === true,
     ...(referral === true && input?.referrer === true ? {referrer:true} : {}),
     ...(referral === true && !input?.referrer && typeof input?.referralCode === "string" && /^[a-f0-9]{20}$/.test(input.referralCode) ? {referralCode:input.referralCode} : {}),
     start: validDate(start) ? start : "", end: validDate(end) ? end : "",
@@ -50,26 +52,33 @@ export function rentalDays(start: string, end: string) {
   return hours > 0 ? Math.max(1, Math.ceil((hours - 3) / 24)) : 0;
 }
 
+export const revisitLabel = "재방문 10% (최대 2만원)";
+export const revisitTerms = "2027년 1월 1일부터 첫 유료 대여를 시작한 신규 고객에게 본인 확인·반납·결제 완료 후 자동 지급됩니다. 반납일부터 30일 이내 다음 대여에 본인 1회만 사용하실 수 있어요.";
+export const revisitUse = "내 예약에서 사용 기한을 확인하고 결제 전에 직원에게 말씀해 주세요. 다른 쿠폰이나 소개 할인과 함께 쓸 수 없어요.";
+
 export function estimate(q: Quote) {
   const days = q.start || q.end ? rentalDays(q.start, q.end) : q.days;
   const long = rentalTerms.filter(t => days >= t.days).at(-1)?.rate ?? 0;
+  const revisit = q.revisit === true && !q.referral;
   const labels = [
     q.base === 30 ? "학생 30%" : q.base === 20 ? "개인사업자·프리랜서 20%" : "일반",
-    long && "장기 " + long + "%", q.coupon && (q.coupon === 5 ? "3회 쿠폰 5%" : "10회 쿠폰 10%"),
-    q.referral && (q.coupon ? "소개 할인 별도 문의" : "소개 5%"),
+    long && "장기 " + long + "%",
+    revisit && revisitLabel + " · 적용 전 확인",
+    q.referral && "소개 5%",
   ].filter(Boolean).join(" · ");
   const rows = products.filter(p => q.items[p.id]).map(p => ({ product: p, qty: q.items[p.id] }));
   const daily = rows.reduce((sum, r) => sum + r.product.priceDay * r.qty, 0);
   const subtotal = daily * days;
-  // 계약서의 쿠폰/소개 할인 칸은 하나이므로 동시 요청 시 쿠폰만 견적에 반영한다.
-  const extra = q.coupon || (q.referral ? 5 : 0);
-  const amount = subtotal * (100 - q.base) * (100 - long) * (100 - extra) / 1e6;
+  const regular = subtotal * (100 - q.base) * (100 - long) / 10000;
+  // 운영 계약서 returnBenefitFormula_와 동일하게 합산 대여료에서 한 번만 차감한다.
+  const amount = revisit ? Math.max(regular * 0.9, regular - 20000 / 1.1)
+    : q.referral ? regular * 0.95 : regular;
   const net = Math.round(amount);
   // 부가세 10%를 더한 뒤 10원 단위로 올림한다. 부동소수점 오차는 미리 제거한다.
   const withVat = (value: number) => Math.ceil(Number((value * 1.1).toFixed(6)) / 10) * 10;
   const gross = withVat(amount);
-  const combinedGross = q.referral && q.coupon ? withVat(amount * 0.95) : undefined;
-  return { rows, daily, days, long, subtotal, labels, net, gross, combinedGross };
+  const revisitSavings = revisit ? withVat(regular) - gross : 0;
+  return { rows, daily, days, long, subtotal, labels, net, gross, revisitSavings };
 }
 
 export function quoteText(q: Quote, heading: string, crew = false) {
@@ -81,11 +90,8 @@ export function quoteText(q: Quote, heading: string, crew = false) {
     "대여 시작 일시: " + q.start.replace("T"," "), "반납 일시: " + q.end.replace("T"," "),
     "대여 기간: " + result.days + "일", "할인 구분: " + result.labels,
     ...(q.referral ? [q.referrer ? "신규 고객을 소개했습니다. 소개자 할인 확인 부탁드립니다." : q.referralCode ? "소개받은 신규 고객입니다. 소개 코드: " + q.referralCode : "소개받은 신규 고객입니다. 소개자 성함: "] : []),
-    ...(result.combinedGross !== undefined ? [
-      "쿠폰 반영 예상액(부가세 포함): " + formatPrice(result.gross),
-      "소개 5%까지 적용 시 예상액(부가세 포함): " + formatPrice(result.combinedGross),
-      "쿠폰과 소개 할인을 함께 적용할 수 있는지 확인 부탁드립니다.",
-    ] : ["예상 결제액(부가세 포함): " + formatPrice(result.gross)]),
+    ...(result.revisitSavings ? ["결제 전 재방문 혜택의 사용 기한과 적용 가능 여부를 확인 부탁드립니다."] : []),
+    "예상 결제액(부가세 포함): " + formatPrice(result.gross),
     "예약자명 / 연락처: ",
     ...(crew ? ["함께 사용할 기종 (선택): ", "홍대 수령 시간과 출고 구성품, 예약 가능 여부와 최종 견적을 부탁드립니다."] :
       ["예약 가능 여부와 최종 견적을 부탁드립니다."]),

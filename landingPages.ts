@@ -69,7 +69,7 @@ export function writeLandingPages(dir: string) {
       return "<p>" + escape(q.labels) + " " + formatPrice(q.gross) + "</p>";
     }).join("");
     write("guide/" + g.id, g.title, g.summary, g.imageUrl, body +
-      "<h2>연속 " + example.days * 24 + "시간 예상 대여료</h2><p>부가세 포함, 쿠폰과 소개 할인 제외. 증빙과 재고는 예약 전에 확인하세요.</p>" +
+      "<h2>연속 " + example.days * 24 + "시간 예상 대여료</h2><p>부가세 포함, 재방문·소개 할인 및 쿠폰 제외. 증빙과 재고는 예약 전에 확인하세요.</p>" +
       prices + link("packages/" + kit.slug, kit.title + " 구성으로 견적 보기") + link("product/" + g.productId, "대여 장비 보기"));
   }
   write("quote", "카메라·촬영 장비 대여 견적",

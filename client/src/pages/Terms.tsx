@@ -209,6 +209,9 @@ export default function Terms() {
                 <div className="text-sm md:text-[15px] text-text-secondary leading-[1.75] mt-3">
                   {a.body}
                 </div>
+                {a.num === "제8조" && <aside className="mt-3 break-keep rounded-lg bg-white p-4 text-sm leading-relaxed text-text-secondary">
+                  <a className="font-medium underline underline-offset-4" href="/discount">현재 할인 안내</a> · 재방문 혜택은 다른 쿠폰이나 소개 할인과 함께 사용할 수 없습니다.
+                </aside>}
               </section>
             ))}
           </div>
