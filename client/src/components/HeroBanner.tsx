@@ -3,23 +3,20 @@ import { useEffect, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { Link } from "wouter";
 import { friendUrl, inquiryUrl } from "@/lib/rental";
-import { newCustomerBenefit, referrerBenefit } from "@/lib/referral";
+import { Radio } from "lucide-react";
 import { formatPrice } from "@/lib/products";
 
 const slides = [
   {
     type: "solid" as const,
-    title: "첫 대여 후, 다음 대여 10% 할인",
+    title: "할인은 중복 적용됩니다",
     badges: [
       { label: "학생 30%" },
       { label: "사업자 20%" },
       { label: "장기 최대 50%" },
       { label: "재방문 10%" },
-      { label: "소개 +5%" },
-      { label: "히든 할인" },
     ],
-    notice: "학생·사업자 중 택1 · 재방문 혜택은 다른 쿠폰 및 소개 할인과 중복 불가",
-    bottomNote: "배터리 + SD카드 무료 포함 · 보증금 없음 · 선결제 없음",
+    note: "첫 반납일부터 30일 · 재방문 최대 2만원",
     cta: "내 할인 계산해보기",
     link: "/discount",
     external: false,
@@ -27,7 +24,7 @@ const slides = [
   {
     type: "solid" as const,
     title: "풀세트 구성 업그레이드",
-    subtitle: "무선 송수신기 포함, 가격은 동일",
+    subtitle: "무선 송수신기 포함, 가격은 그대로",
     badges: [
       { label: "FX3 풀세트" },
       { label: "FX6 풀세트" },
@@ -36,8 +33,7 @@ const slides = [
       { label: "BURANO 풀세트" },
       { label: "RED 코모도 풀세트" },
     ],
-    notice: "",
-    bottomNote: "별도 요청 없이 위 여섯 풀세트에 기본 포함됩니다",
+    note: "",
     cta: "풀세트 장비 보기",
     link: "/equipment/카메라 풀세트",
     external: false,
@@ -63,132 +59,58 @@ const slides = [
   },
 ];
 
-// 할인계산기와 같은 방식으로 적용 가능한 할인만 순차 계산한다.
+// 할인 계산기의 학생·장기·재방문 순서로 예시 한 건을 표시한다.
 const example = [
-  { name: "학생 할인", pct: 30 },
-  { name: "장기 할인 (5일)", pct: 20 },
-  { name: "소개 할인", pct: 5 },
+  { name: "학생", pct: 30 },
+  { name: "장기 5일", pct: 20 },
+  { name: "재방문", pct: 10 },
 ];
 const base = 100000;
 const total = Math.round(example.reduce((price, item) => price * (1 - item.pct / 100), base));
 const savings = ((1 - total / base) * 100).toFixed(1);
 
+const cardStyle = "col-start-2 row-start-2 w-full rounded-xl border border-white/10 bg-white/[0.06] p-2.5 text-center sm:row-start-1 sm:row-span-3 sm:self-center sm:p-4 md:p-5";
+const figureStyle = "text-[1.65rem] font-extrabold leading-tight tracking-tight tabular-nums sm:text-[2rem]";
+
 function DiscountCalcCard() {
   return (
-    <div style={{
-      background: "rgba(255, 255, 255, 0.06)",
-      border: "1px solid rgba(255, 255, 255, 0.1)",
-      borderRadius: "12px",
-      padding: "20px",
-      width: "100%",
-    }}>
-      <p style={{ fontSize: "12px", color: "rgba(255,255,255,0.75)", marginBottom: "14px" }}>
-        첫 대여 시 소개 할인 예시
-      </p>
-
+    <aside aria-label="할인 계산 예시" className={cardStyle}>
+      <p className="mb-2 text-[11px] text-white/75 sm:mb-3.5 sm:text-left sm:text-xs">할인 계산 예시</p>
       {example.map((item, i) => (
         <div key={item.name}>
-          {i > 0 && (
-            <div style={{ textAlign: "center", fontSize: "11px", color: "rgba(255,255,255,0.25)", margin: "2px 0" }}>
-              ↓
-            </div>
-          )}
-          <div style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            padding: "10px 14px",
-            borderRadius: "6px",
-            background: "rgba(232, 89, 60, 0.15)",
-            border: "1px solid rgba(232, 89, 60, 0.3)",
-          }}>
-            <span style={{ fontSize: "12px", color: "rgba(255,255,255,0.7)" }}>{item.name}</span>
-            <span style={{
-              fontSize: "14px",
-              fontWeight: 700,
-              color: "#E8593C",
-            }}>{item.pct}%</span>
+          {i > 0 && <div aria-hidden="true" className="text-[10px] leading-3 text-white/45 sm:leading-5">↓</div>}
+          <div className="flex items-center justify-between gap-1 rounded-md border border-accent/30 bg-accent/15 px-1.5 py-1.5 text-[11px] text-white/90 sm:px-3.5 sm:py-2.5 sm:text-xs">
+            <span>{item.name}</span>
+            <strong className="text-xs tabular-nums text-[#ff886e] sm:text-sm">{item.pct}%</strong>
           </div>
         </div>
       ))}
-
-      {/* 결과 */}
-      <div style={{
-        marginTop: "12px",
-        padding: "14px",
-        background: "rgba(232, 89, 60, 0.1)",
-        border: "1px solid rgba(232, 89, 60, 0.3)",
-        borderRadius: "8px",
-        textAlign: "center",
-      }}>
-        <p style={{ fontSize: "12px", color: "rgba(255,255,255,0.75)", marginBottom: "4px" }}>예상 최종 할인율</p>
-        <p style={{
-          fontFamily: "'Impact', 'Arial Black', sans-serif",
-          fontSize: "32px",
-          color: "#E8593C",
-          lineHeight: 1.2,
-        }}>{savings}%</p>
-        <p style={{ fontSize: "11px", color: "rgba(255,255,255,0.75)", marginTop: "4px" }}>
-          {formatPrice(base)} → {formatPrice(total)}
+      <div className="mt-2 rounded-lg border border-accent/30 bg-accent/10 px-1 py-2 sm:mt-3 sm:p-3.5">
+        <p className="text-[11px] text-white/80 sm:text-xs">총 할인율</p>
+        <p className={figureStyle + " text-[#ff785b]"}>{savings}%</p>
+        <p className="mt-1 text-[11px] tabular-nums text-white/80 sm:text-xs">
+          <span className="inline-block">{formatPrice(base)} →</span>{" "}
+          <span className="inline-block">{formatPrice(total)}</span>
         </p>
       </div>
-    </div>
+    </aside>
   );
 }
 
-/* 풀세트 업그레이드 카드 */
 function UpgradeCard() {
   return (
-    <div style={{
-      background: "rgba(255, 255, 255, 0.06)",
-      border: "1px solid rgba(255, 255, 255, 0.1)",
-      borderRadius: "12px",
-      padding: "20px",
-      width: "100%",
-    }}>
-      <p style={{ fontSize: "12px", color: "rgba(255,255,255,0.75)", marginBottom: "16px" }}>
-        풀세트 업그레이드 내역
-      </p>
-
-      <div style={{
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        gap: "12px",
-        padding: "20px 14px",
-        borderRadius: "8px",
-        background: "rgba(34, 197, 94, 0.1)",
-        border: "1px solid rgba(34, 197, 94, 0.25)",
-        marginBottom: "12px",
-      }}>
-        <span className="material-symbols-outlined" style={{ fontSize: "40px", color: "#22C55E" }}>sensors</span>
-        <p style={{ fontSize: "14px", fontWeight: 700, color: "#22C55E", textAlign: "center" }}>
-          무선 송수신기
-        </p>
-        <p style={{ fontSize: "11px", color: "rgba(255,255,255,0.75)", textAlign: "center" }}>
-          기본 포함
-        </p>
+    <aside aria-label="무선 송수신기 혜택" className={cardStyle}>
+      <p className="mb-2 text-[11px] text-white/75 sm:mb-4 sm:text-left sm:text-xs">풀세트 업그레이드</p>
+      <div className="flex flex-col items-center gap-1.5 rounded-lg border border-green-500/25 bg-green-500/10 px-1 py-3 sm:gap-3 sm:p-5">
+        <Radio aria-hidden="true" className="size-8 text-green-400 sm:size-10" />
+        <p className="text-xs font-bold text-green-400 sm:text-sm">무선 송수신기</p>
+        <p className="text-[11px] text-white/80">기본 포함</p>
       </div>
-
-      <div style={{
-        padding: "14px",
-        background: "rgba(255, 255, 255, 0.04)",
-        border: "1px solid rgba(255, 255, 255, 0.08)",
-        borderRadius: "8px",
-        textAlign: "center",
-      }}>
-        <p style={{ fontSize: "12px", color: "rgba(255,255,255,0.75)", marginBottom: "4px" }}>추가 비용</p>
-        <p style={{
-          fontFamily: "'Impact', 'Arial Black', sans-serif",
-          fontSize: "32px",
-          color: "#22C55E",
-          lineHeight: 1.2,
-        }}>₩0</p>
-        <p style={{ fontSize: "11px", color: "rgba(255,255,255,0.75)", marginTop: "4px" }}>
-          가격 변동 없음
-        </p>
+      <div className="mt-2 rounded-lg border border-white/10 bg-white/[0.04] p-2 sm:mt-3 sm:p-3.5">
+        <p className="text-[11px] text-white/80 sm:text-xs">추가 비용</p>
+        <p className={figureStyle + " text-green-400"}>₩0</p>
       </div>
-    </div>
+    </aside>
   );
 }
 
@@ -243,64 +165,46 @@ export default function HeroBanner() {
                   <div className="hero-gradient absolute inset-0 bg-black/20" />
                 </div>
               )}
-              <div className="relative mx-auto flex h-full min-h-[460px] max-w-7xl items-center gap-8 px-6 pb-16 pt-7 sm:px-10 md:min-h-[560px] lg:gap-12 lg:px-20">
-                <div className="min-w-0 flex-1 break-keep">
+              <div className={`relative mx-auto grid min-h-[460px] h-full max-w-7xl content-center gap-x-3 gap-y-4 break-keep px-4 pb-16 pt-7 sm:gap-x-6 sm:px-8 md:min-h-[560px] md:gap-x-8 md:px-10 lg:gap-x-12 lg:px-20 ${
+                slide.type === "solid" ? "grid-cols-[minmax(0,1fr)_clamp(128px,40vw,280px)] sm:grid-cols-[minmax(0,1fr)_min(35vw,280px)]" : "grid-cols-1"
+              }`}>
+                <div className="col-span-full sm:col-span-1">
                   <Link href="/location" className="mb-3 inline-block text-sm text-white/75 hover:underline">
                     홍대입구역 1번 출구 도보 3분
                   </Link>
-                  <h2 className="mb-3 whitespace-pre-line text-[clamp(1.55rem,7vw,2rem)] font-bold leading-tight tracking-tight md:text-4xl lg:text-5xl">
+                  <h2 className="whitespace-pre-line text-[clamp(1.45rem,6.6vw,2rem)] font-bold leading-tight tracking-tight md:text-4xl lg:text-5xl">
                     {slide.title}
                   </h2>
-                  {slide.subtitle && <p className="mb-4 text-sm text-white/85 sm:text-lg">{slide.subtitle}</p>}
-                  {slide.type === "solid" && (
-                    <>
-                      <div className={`mb-3 grid w-fit gap-1.5 sm:flex sm:w-auto sm:flex-wrap sm:gap-2 ${index === 0 ? "grid-cols-[repeat(3,auto)]" : "grid-cols-2"}`}>
-                        {slide.badges.map(b => (
-                          <span key={b.label} className="rounded-md border border-white/25 px-2 py-1 text-center text-xs sm:px-2.5 font-medium text-white/90 sm:text-sm">
-                            {b.label}
-                          </span>
-                        ))}
-                      </div>
-                      {index === 0 && <p className="mb-3 text-sm font-semibold leading-relaxed text-white sm:text-base">
-                        첫 유료 대여 본인 확인·반납·결제 완료 시 자동 지급<br />
-                        반납일부터 30일 · 본인 1회 · 최대 2만원
-                      </p>}
-                      {index === 0 && (
-                        <p className="mb-2 text-xs font-medium leading-relaxed text-white/90 sm:text-sm">
-                          {newCustomerBenefit}<br />{referrerBenefit}
-                        </p>
-                      )}
-                      {slide.notice && <p className="mb-1 text-xs leading-relaxed text-white/75 sm:text-sm">{slide.notice}</p>}
-                      <p className="text-xs leading-relaxed text-white/75 sm:text-sm">{slide.bottomNote}</p>
-                      {index === 0 && (
-                        <p className="mt-3 text-sm font-semibold md:hidden">
-                          첫 대여 예시 · 학생 30% · 장기 20% · 소개 5%<br />
-                          {formatPrice(base)} → {formatPrice(total)} ({savings}% 할인)
-                        </p>
-                      )}
-                    </>
-                  )}
-                  <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-1 sm:mt-7">
-                    {slide.external ? (
-                      <a href={slide.link} target="_blank" rel="noopener noreferrer" className={primary}>{slide.cta}</a>
-                    ) : slide.link === "#products" ? (
-                      <a href="#products" className={primary}>{slide.cta}</a>
-                    ) : (
-                      <Link href={slide.link} className={primary}>{slide.cta}</Link>
-                    )}
-                    <div className="flex items-center gap-5">
-                      {slide.external
-                        ? <a href="#products" className={secondary}>장비 목록 보기</a>
-                        : <a href={inquiryUrl} target="_blank" rel="noopener noreferrer" className={secondary}>카톡으로 견적 문의</a>}
-                      <a href={friendUrl} target="_blank" rel="noopener noreferrer" className={secondary}>채널 추가</a>
+                  {slide.subtitle && <p className="mt-3 text-sm text-white/85 sm:text-lg">{slide.subtitle}</p>}
+                </div>
+                {slide.type === "solid" && <>
+                  <div className="col-start-1 row-start-2 min-w-0 self-center">
+                    <div className="flex flex-wrap gap-1.5 sm:gap-2">
+                      {slide.badges.map(b => (
+                        <span key={b.label} className="rounded border border-white/25 px-2 py-1 text-xs font-medium text-white/85 sm:px-2.5 sm:text-sm">
+                          {b.label}
+                        </span>
+                      ))}
                     </div>
+                    {slide.note && <p className="mt-3 text-xs leading-relaxed text-white/70 sm:text-sm">{slide.note}</p>}
+                  </div>
+                  {index === 0 ? <DiscountCalcCard /> : <UpgradeCard />}
+                </>}
+                <div className="col-span-full flex flex-wrap items-center gap-x-5 gap-y-1 sm:col-span-1 sm:col-start-1 sm:mt-2">
+                  {slide.external ? (
+                    <a href={slide.link} target="_blank" rel="noopener noreferrer" className={primary}>{slide.cta}</a>
+                  ) : slide.link === "#products" ? (
+                    <a href="#products" className={primary}>{slide.cta}</a>
+                  ) : (
+                    <Link href={slide.link} className={primary}>{slide.cta}</Link>
+                  )}
+                  <div className="flex items-center gap-5">
+                    {slide.external
+                      ? <a href="#products" className={secondary}>장비 목록 보기</a>
+                      : <a href={inquiryUrl} target="_blank" rel="noopener noreferrer" className={secondary}>카톡으로 견적 문의</a>}
+                    <a href={friendUrl} target="_blank" rel="noopener noreferrer" className={secondary}>채널 추가</a>
                   </div>
                 </div>
-                {slide.type === "solid" && (
-                  <div className="hidden w-[280px] shrink-0 md:block">
-                    {index === 0 ? <DiscountCalcCard /> : <UpgradeCard />}
-                  </div>
-                )}
               </div>
             </div>
           ))}

@@ -114,7 +114,7 @@ export default function Location() {
                 방문 전 카카오톡으로
                 <br className="md:hidden" /> 미리 예약해주세요
               </h3>
-              <p className="text-white/60 text-sm mt-2">보증금/선결제 없음 · 배터리·SD카드 무료 포함</p>
+              <p className="text-white/60 text-sm mt-2">보증금·선결제 없음</p>
             </div>
             <a href={inquiryUrl} target="_blank" rel="noopener noreferrer"
               className="flex-shrink-0 inline-flex items-center justify-center gap-2.5 bg-[#FAE100] text-[#3C1E1E] px-7 py-4 font-bold text-base rounded-xl hover:bg-[#E6D000] active:scale-[0.98] transition-all">

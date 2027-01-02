@@ -114,7 +114,7 @@ export default function Discount() {
         </Section>
 
         {/* 예시 */}
-        <Section num="EXAMPLE" numColor="text-orange-500" title="재방문 할인 예시" sub="다른 쿠폰 없이 재방문 혜택을 사용할 때의 부가세 포함 금액입니다.">
+        <Section num="EXAMPLE" numColor="text-orange-500" title="재방문 할인 예시" sub="부가세를 포함한 예상 결제 금액입니다.">
           <CalcExample
             label="FX3 바디 1일 · 학생 할인 후 재방문"
             original={55000}
@@ -279,9 +279,9 @@ export default function Discount() {
         {/* Perks */}
         <div className="px-6 mb-6 max-w-xl mx-auto">
           <div className="bg-white border border-divider rounded-lg p-4">
-            <div className="text-[11px] tracking-[0.15em] font-semibold uppercase text-text-muted mb-2.5">기본 포함</div>
+            <div className="text-[11px] tracking-[0.15em] font-semibold uppercase text-text-muted mb-2.5">이용 안내</div>
             <div className="space-y-1.5">
-              {["배터리 3~4개 (₩20,000~40,000 상당)", "SD카드 2~3장 (₩15,000~30,000 상당)", "보증금 없음 · 선결제 없음", "카카오톡 간편 예약", "홍대입구역 도보 3분"].map((item) => (
+              {["보증금 없음 · 선결제 없음", "카카오톡 간편 예약", "홍대입구역 도보 3분"].map((item) => (
                 <div key={item} className="flex items-start gap-2 text-xs text-text-secondary">
                   <span className="text-accent mt-0.5 flex-shrink-0">•</span>
                   <span>{item}</span>

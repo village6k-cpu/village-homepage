@@ -12,13 +12,25 @@ const html = renderToStaticMarkup(React.createElement(Home));
 const banner = html.match(/<main[^>]*>\s*(<section[\s\S]*?<\/section>)/)?.[1] ?? "";
 const panels = banner.split('<div role="group"').slice(1);
 
-test("홈 첫 장에 재방문 할인 조건과 소개 할인 예시, 할인계산기 링크가 보인다", () => {
+test("첫 배너는 짧은 할인 안내와 오른쪽 계산 카드만 보여 준다", () => {
   assert.match(panels[0], /aria-hidden="false"/);
-  for (const label of ["첫 대여 후, 다음 대여 10% 할인", "학생 30%", "사업자 20%", "장기 최대 50%",
-    "최대 2만원", "반납일부터 30일", "본인 1회", "소개 +5%", "히든 할인", "46.8%", "53,200원"]) {
+  for (const label of ["할인은 중복 적용됩니다", "학생 30%", "사업자 20%", "장기 최대 50%",
+    "재방문 10%", "49.6%", "50,400원"]) {
     assert.ok(panels[0].includes(label), label);
   }
+  assert.doesNotMatch(banner, /소개|중복 불가|쓸 수 없|자동 지급|쿠폰|md:hidden|3\/10/);
+  assert.equal(panels[0].split("50,400원").length, 2);
   assert.match(panels[0], /href="\/discount"[^>]*>내 할인 계산해보기/);
+});
+
+test("할인과 무선 안내는 두 화면 모두 오른쪽 카드로 유지한다", () => {
+  for(const [i,name] of ["할인 계산 예시","무선 송수신기 혜택"].entries()) {
+    const card = panels[i].match(/<aside[^>]*>[\s\S]*?<\/aside>/)?.[0] ?? "";
+    assert.ok(card.includes(name), name);
+    assert.doesNotMatch(card.match(/^<aside[^>]*>/)[0], /hidden|invisible/);
+    assert.match(panels[i], /grid-cols-\[minmax\(0,1fr\)_/);
+  }
+  assert.match(panels[1], /무선 송수신기[\s\S]*추가 비용[\s\S]*₩0/);
 });
 
 test("할인 뒤에 풀세트·FX3·부라노 배너가 이어지고 카톡과 인기 카메라가 유지된다", () => {
@@ -34,24 +46,30 @@ test("할인 뒤에 풀세트·FX3·부라노 배너가 이어지고 카톡과 �
   assert.ok(html.includes("/images/products/a7s3-body.png"));
 });
 
-test("첫 배너에서 소개받은 고객의 1회 제한과 소개자의 반복 혜택을 구분한다", () => {
-  assert.ok(panels[0].includes("소개받은 신규 고객은 첫 대여 1회만 5% 할인"));
-  assert.ok(panels[0].includes("소개한 분은 신규 고객을 소개할 때마다 5% 할인"));
-});
-
-test("홈·할인·약관 안내와 FAQ의 재방문 조건이 일치하고 회차 쿠폰은 노출하지 않는다", async () => {
+test("무료 포함 홍보는 제거하고 할인 조건과 구성품 확인 방법은 유지한다", async () => {
+  const { default: Location } = await import("../client/src/pages/Location.tsx");
+  const locationHtml = renderToStaticMarkup(React.createElement(Location));
   const { default: Discount } = await import("../client/src/pages/Discount.tsx");
   const { default: Terms } = await import("../client/src/pages/Terms.tsx");
   const { faqs } = await import("../client/src/lib/faq.ts");
   const discount = renderToStaticMarkup(React.createElement(Discount));
   const terms = renderToStaticMarkup(React.createElement(Terms));
   const faq = faqs.map(item=>item.a).join(" ");
-  for (const page of [html,discount,faq]) {
-    for (const phrase of ["재방문", "반납일부터 30일", "최대 2만원", "본인 1회", "다른 쿠폰"]) {
+  for (const page of [html,discount,locationHtml,faq]) {
+    assert.doesNotMatch(page,/배터리.{0,22}무료|무료로 포함|35,000원 상당 구성|배터리 3~4개|SD카드 2~3장/);
+  }
+  assert.match(faq, /장비별 구성품/);
+  assert.match(discount, /소개받은 신규 고객/);
+  assert.match(discount, /소개한 분/);
+  for (const page of [discount,faq]) {
+    for (const phrase of ["재방문", "반납일부터 30일", "최대 2만원", "본인 1회"]) {
       assert.ok(page.includes(phrase), phrase);
     }
     assert.doesNotMatch(page,/3\/10|(?:3|10)회 쿠폰|쿠폰 자동 발급|전부 중복 적용|유효기간 2개월/);
   }
-  assert.match(terms,/현재 할인 안내[\s\S]*다른 쿠폰이나 소개 할인/);
+  for(const page of [discount,faq,terms]) {
+    assert.doesNotMatch(page,/다른 쿠폰.{0,30}(?:함께|불가)|재방문.{0,50}중복 불가/);
+  }
+  assert.match(terms,/현재 할인 안내/);
   assert.ok(discount.includes("34,650") && discount.includes("280,000"));
 });

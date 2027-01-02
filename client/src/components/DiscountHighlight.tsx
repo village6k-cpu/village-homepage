@@ -43,7 +43,7 @@ export default function DiscountHighlight() {
           </div>
         </div>
         <div className="flex flex-col items-center gap-8">
-          <p className="text-primary-container font-black text-xl">재방문 혜택은 다른 쿠폰이나 소개 할인과 함께 쓸 수 없어요.</p>
+          <p className="text-primary-container font-black text-xl">기본·장기 할인에 재방문 할인도 더할 수 있어요.</p>
           <div className="flex flex-col sm:flex-row gap-4 w-full justify-center">
             <Link href="/discount" className="px-8 py-4 border border-outline-variant font-bold hover:bg-surface-container transition-colors text-center">
               내 할인 직접 계산해보기 →

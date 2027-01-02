@@ -54,7 +54,7 @@ export function rentalDays(start: string, end: string) {
 
 export const revisitLabel = "재방문 10% (최대 2만원)";
 export const revisitTerms = "2027년 1월 1일부터 첫 유료 대여를 시작한 신규 고객에게 본인 확인·반납·결제 완료 후 자동 지급됩니다. 반납일부터 30일 이내 다음 대여에 본인 1회만 사용하실 수 있어요.";
-export const revisitUse = "내 예약에서 사용 기한을 확인하고 결제 전에 직원에게 말씀해 주세요. 다른 쿠폰이나 소개 할인과 함께 쓸 수 없어요.";
+export const revisitUse = "기본·장기 할인과 함께 적용할 수 있어요. 내 예약에서 사용 기한을 확인하고 결제 전에 직원에게 말씀해 주세요.";
 
 export function estimate(q: Quote) {
   const days = q.start || q.end ? rentalDays(q.start, q.end) : q.days;
