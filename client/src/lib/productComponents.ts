@@ -5,7 +5,6 @@ export interface Component {
   name: string;
   qty: number;
   note?: string;
-  wirelessOnRequest?: boolean;
 }
 
 // 홈페이지 제품 ID → 구성품 목록
@@ -67,7 +66,7 @@ export const productComponents: Record<number, Component[]> = {
     { name: "LVM-180A", qty: 1, note: "카메라" },
     { name: "틸타 MB-T12", qty: 1, note: "카메라" },
     { name: "뉴클-M", qty: 1, note: "카메라" },
-    { name: "테라덱 볼트 1000 XT (1:1)", qty: 1, note: "카메라", wirelessOnRequest: true },
+    { name: "테라덱 볼트 1000 XT (1:1)", qty: 1, note: "카메라" },
     { name: "노가암, 숏암, 숏암+클램프, SDI 연선*5, 멀티 D탭*2", qty: 1, note: "카메라" },
   ],
   14: [
