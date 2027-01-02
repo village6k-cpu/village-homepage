@@ -1742,6 +1742,13 @@ export const categories = [
   "기타",
 ];
 
+export function dailyDiscounts(priceDay: number) {
+  return {
+    student: Math.round(priceDay * 0.7),
+    business: Math.round(priceDay * 0.8),
+  };
+}
+
 export const formatPrice = (price: number): string => {
   return `${price.toLocaleString()}원`;
 };

@@ -10,7 +10,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import UsageNoticePopup from "@/components/UsageNoticePopup";
 import RentalActions from "@/components/RentalActions";
-import { products, formatPrice, Product, splitProductTitle, wirelessRequestSets } from "@/lib/products";
+import { products, dailyDiscounts, formatPrice, Product, splitProductTitle, wirelessRequestSets } from "@/lib/products";
 import { productComponents, Component } from "@/lib/productComponents";
 
 const tagStyles: Record<string, string> = {
@@ -50,7 +50,7 @@ export default function ProductDetail() {
   const components = productComponents[id] || [];
   const [title, included] = splitProductTitle(product.name);
   const cam = camcorders.find(c => c.id === product.id);
-  const discountPrice = Math.round(product.priceDay * 0.7);
+  const prices = dailyDiscounts(product.priceDay);
   const tagClass = product.tag ? tagStyles[product.tag] || "" : "";
   const noticeVariant = product.zoomLensCenter || [69, 92, 106, 107].includes(id) ? "gm-zoom" : "default";
 
@@ -117,7 +117,7 @@ export default function ProductDetail() {
                 ) : (
                   <>
                     <div className="flex items-baseline gap-3 mb-1">
-                      <span className="text-accent font-bold text-3xl">{formatPrice(discountPrice)}</span>
+                      <span className="text-accent font-bold text-3xl">{formatPrice(prices.student)}</span>
                       <span className="text-text-muted text-sm">/ 24h</span>
                     </div>
                     <div className="flex items-center gap-2 mb-1.5">
@@ -125,7 +125,7 @@ export default function ProductDetail() {
                       <span className="text-xs font-medium text-accent bg-accent/10 px-2 py-0.5 rounded">학생 30% 할인가</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="text-text-primary text-base font-semibold">{formatPrice(Math.round(product.priceDay * 0.8))}</span>
+                      <span className="text-text-primary text-base font-semibold">{formatPrice(prices.business)}</span>
                       <span className="text-xs font-medium text-text-secondary bg-bg-primary px-2 py-0.5 rounded">사업자·프리랜서 20% 할인가</span>
                     </div>
                   </>

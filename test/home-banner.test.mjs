@@ -74,6 +74,18 @@ test("할인 뒤에 풀세트·FX3·부라노 배너가 이어지고 카톡과 �
   assert.ok(html.includes("/images/products/a7s3-body.png"));
 });
 
+test("많이 찾는 카메라 네 기종은 24시간 기본가와 학생·사업자 할인 금액을 구분한다", () => {
+  const section = html.match(/<section aria-labelledby="popular-cameras"[\s\S]*?<\/section>/)?.[0] ?? "";
+  assert.match(section, /24시간 기준 · 부가세 별도/);
+  const cards = [...section.matchAll(/<a href="\/product\/(\d+)"[^>]*>([\s\S]*?)<\/a>/g)];
+  assert.deepEqual(cards.map(([, id, body]) => [id, body.replace(/<[^>]+>/g, "")]), [
+    ["71", "FX3 바디 세트기본가 50,000원학생 30%35,000원사업자·프리랜서 20%40,000원"],
+    ["70", "A7S3 바디 세트기본가 40,000원학생 30%28,000원사업자·프리랜서 20%32,000원"],
+    ["21", "AX-700 캠코더기본가 30,000원학생 30%21,000원사업자·프리랜서 20%24,000원"],
+    ["73", "FX6 바디 세트기본가 60,000원학생 30%42,000원사업자·프리랜서 20%48,000원"],
+  ]);
+});
+
 test("무료 포함 홍보는 제거하고 할인 조건과 구성품 확인 방법은 유지한다", async () => {
   const { default: Location } = await import("../client/src/pages/Location.tsx");
   const locationHtml = renderToStaticMarkup(React.createElement(Location));

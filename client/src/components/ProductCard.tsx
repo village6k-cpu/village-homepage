@@ -2,7 +2,7 @@
 import QuoteButton from "./QuoteButton";
 import ProductImage from "./ProductImage";
 import { Link } from "wouter";
-import { Product, formatPrice, splitProductTitle } from "@/lib/products";
+import { Product, dailyDiscounts, formatPrice, splitProductTitle } from "@/lib/products";
 import { productComponents } from "@/lib/productComponents";
 
 const tagStyles: Record<string, string> = {
@@ -15,6 +15,7 @@ const tagStyles: Record<string, string> = {
 export default function ProductCard({ product }: { product: Product }) {
   const [title, included] = splitProductTitle(product.name);
   const tagClass = product.tag ? tagStyles[product.tag] || "bg-bg-primary text-text-secondary" : "";
+  const prices = dailyDiscounts(product.priceDay);
   const hasComponents = !!productComponents[product.id];
 
   return (
@@ -48,12 +49,12 @@ export default function ProductCard({ product }: { product: Product }) {
             <div>
               <span className="text-text-muted text-sm line-through">{formatPrice(product.priceDay)}</span>
               <div className="flex items-baseline gap-1">
-                <span className="text-accent font-medium text-xl">{formatPrice(Math.round(product.priceDay * 0.7))}</span>
+                <span className="text-accent font-medium text-xl">{formatPrice(prices.student)}</span>
                 <span className="text-[11px] text-text-muted">/ 24h</span>
               </div>
               <span className="text-[10px] font-medium text-accent">학생 할인가</span>
               <div className="flex flex-wrap items-baseline gap-x-1 mt-0.5">
-                <span className="whitespace-nowrap text-text-primary font-medium text-sm">{formatPrice(Math.round(product.priceDay * 0.8))}</span>
+                <span className="whitespace-nowrap text-text-primary font-medium text-sm">{formatPrice(prices.business)}</span>
                 <span className="whitespace-nowrap text-[10px] text-text-muted">사업자·프리랜서 할인가</span>
               </div>
             </div>
