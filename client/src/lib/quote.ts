@@ -76,9 +76,10 @@ export function estimate(q: Quote) {
   const net = Math.round(amount);
   // 부가세 10%를 더한 뒤 10원 단위로 올림한다. 부동소수점 오차는 미리 제거한다.
   const withVat = (value: number) => Math.ceil(Number((value * 1.1).toFixed(6)) / 10) * 10;
+  const originalGross = withVat(subtotal);
   const gross = withVat(amount);
   const revisitSavings = revisit ? withVat(regular) - gross : 0;
-  return { rows, daily, days, long, subtotal, labels, net, gross, revisitSavings };
+  return { rows, daily, days, long, subtotal, labels, net, originalGross, gross, revisitSavings };
 }
 
 export function quoteText(q: Quote, heading: string, crew = false) {

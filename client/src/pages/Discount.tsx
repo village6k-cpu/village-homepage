@@ -1,375 +1,239 @@
-// VILLAGE. — Discount Page (/discount)
-// 대시보드 랜딩페이지 discount.html → React 1:1 변환
-// 카테고리 탭 → 장비 드롭다운 → 기본 할인 칩 → 장기 칩 → 추가 칩 → 결과 카드
-
 import { useState } from "react";
+import { ChevronDown, Minus, Plus } from "lucide-react";
+import { Link } from "wouter";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import ProductImage from "@/components/ProductImage";
 import { newCustomerBenefit, referrerBenefit, referralDetails } from "@/lib/referral";
-import { products, categories } from "@/lib/products";
-import { emptyQuote, estimate, rentalTerms, revisitLabel, revisitTerms, revisitUse, updateQuote, useQuote } from "@/lib/quote";
+import { products, categories, formatPrice, splitProductTitle } from "@/lib/products";
+import { emptyQuote, estimate, rentalTerms, revisitTerms, revisitUse, updateQuote, useQuote } from "@/lib/quote";
 import { inquiryUrl, trackAction } from "@/lib/rental";
-import { Link } from "wouter";
 
-const ED = Object.fromEntries(categories.map(category => [category, products
-  .filter(product => product.category === category && product.tag !== "입고예정")
-  .map(product => ({ id: product.id, n: product.name, p: product.priceDay }))]));
-const BD = [
-  { n: '학생 30%', r: 0.3 },
-  { n: '개인사업자/프리랜서 20%', r: 0.2 },
-  { n: '없음', r: 0 },
+const available = products.filter(product => product.tag !== "입고예정");
+const groups = categories.map(category => ({
+  category, items: available.filter(product => product.category === category),
+})).filter(group => group.items.length);
+const initialProduct = available.find(product => product.id === 71) ?? available[0];
+const baseOptions = [
+  { value: 0, label: "일반" },
+  { value: 30, label: "학생 30%" },
+  { value: 20, label: "사업자 20%" },
 ];
-const LT = rentalTerms.map(t => t.rate ? t.label + " " + t.rate + "%" : "없음");
+const extraOptions = [
+  { value: "none", label: "없음" },
+  { value: "revisit", label: "재방문 10%" },
+  { value: "referral", label: "소개 5%" },
+] as const;
+
+const selectStyle = "block min-h-12 w-full min-w-0 truncate rounded-lg border border-divider bg-white px-2 text-base focus:border-accent";
+const stepStyle = "grid size-11 place-items-center disabled:text-text-muted/50 hover:enabled:text-accent";
+
+function Choices<T extends string | number>({ title, options, selected, onSelect }: {
+  title: string;
+  options: readonly { value: T; label: string }[];
+  selected: T;
+  onSelect: (value: T) => void;
+}) {
+  return (
+    <fieldset className="min-w-0">
+      <legend className="mb-2 font-bold">{title}</legend>
+      <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
+        {options.map(({ value, label }) => (
+          <button key={value} type="button" aria-pressed={value === selected} onClick={() => onSelect(value)}
+            className="min-h-11 rounded-lg border border-divider bg-white text-[13px] font-medium hover:border-text-secondary aria-pressed:border-tag-dark aria-pressed:bg-tag-dark aria-pressed:font-semibold aria-pressed:text-white min-[360px]:text-sm sm:text-base">
+            {label}
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
 export default function Discount() {
   const quote = useQuote();
-  const [selCat, setSelCat] = useState<string | null>(null);
-  const [selEq, setSelEq] = useState<number | null>(null);
-  const [selBase, setSelBase] = useState<number | null>(null);
-  const [selLt, setSelLt] = useState<number | null>(null);
+  const [product, setProduct] = useState(initialProduct);
+  const [dayInput, setDayInput] = useState("1");
+  const days = Number(dayInput) || 1;
+  const [base, setBase] = useState(0);
+  const [extra, setExtra] = useState<typeof extraOptions[number]["value"]>("none");
   const [referrer, setReferrer] = useState(false);
-  const [extra, setExtra] = useState<"revisit" | "referral" | null>(null);
-  const eq = selCat && selEq !== null ? ED[selCat][selEq] : null;
   const settings = {
-    days: rentalTerms[selLt ?? 0].days,
-    base: Math.round(BD[selBase ?? 2].r * 100),
-    revisit: extra === "revisit", referral: extra === "referral",
+    days, base, revisit: extra === "revisit", referral: extra === "referral",
     referrer: extra === "referral" && referrer,
   };
-  // 장기 요금 구간의 첫 일수로 계산한다. 한도는 일 단가가 아니라 견적 총액 기준이다.
-  const selection = { ...emptyQuote, ...settings, items: eq ? { [eq.id]: 1 } : {} };
-  const { gross: finalPrice, labels, revisitSavings } = estimate(selection);
-  const original = estimate({ ...selection, base: 0, revisit: false, referral: false }).gross;
-  const savings = original - finalPrice;
-  const pct = original > 0 ? (savings / original * 100).toFixed(1) : "0";
+  const { gross, originalGross, long, revisitSavings } = estimate({
+    ...emptyQuote, ...settings, items: { [product.id]: 1 },
+  });
+  const savings = originalGross - gross;
+  const pct = originalGross ? Number((savings / originalGross * 100).toFixed(1)) : 0;
+  const isEmpty = !Object.keys(quote.items).length;
+  const inQuote = !!quote.items[product.id];
+
+  function addToQuote() {
+    if (inQuote) return;
+    updateQuote({
+      ...(isEmpty ? { ...settings, start: "", end: "" } : {}),
+      items: { ...quote.items, [product.id]: 1 },
+    });
+    trackAction("QuoteAdd");
+  }
 
   return (
     <div className="bg-bg-primary text-text-primary">
       <Header />
-      <main className="pt-20">
-
-        {/* Hero */}
-        <div className="py-14 md:py-20 text-center border-b border-divider px-6">
-          <div className="text-[11px] tracking-[0.25em] font-medium text-text-muted uppercase">Camera Village</div>
-          <h1 className="text-4xl md:text-5xl font-bold mt-4 tracking-tight leading-[1.1]">
-            빌리지 할인 안내<br /><span className="text-accent">첫 대여 후 재방문 10%</span>
-          </h1>
-          <div className="text-sm md:text-base mt-3 text-text-muted">반납일부터 30일 · 본인 1회 · 최대 2만원</div>
-          {/* 카테고리 라벨 — 단색 통일된 outline chip (5색 무지개 X) */}
-          <div className="flex flex-wrap gap-1.5 justify-center mt-5 max-w-md mx-auto">
-            <span className="px-3 py-1 rounded-md text-xs font-medium border border-divider bg-white text-text-secondary">학생 30%</span>
-            <span className="px-3 py-1 rounded-md text-xs font-medium border border-divider bg-white text-text-secondary">사업자 20%</span>
-            <span className="px-3 py-1 rounded-md text-xs font-medium border border-divider bg-white text-text-secondary">재방문 10%</span>
-            <span className="px-3 py-1 rounded-md text-xs font-medium border border-divider bg-white text-text-secondary">소개 리워드</span>
-            <span className="px-3 py-1 rounded-md text-xs font-medium border border-divider bg-white text-text-secondary">히든 할인</span>
-          </div>
-        </div>
-
-        {/* 01 기본 할인 */}
-        <Section num="01" numColor="text-orange-500" title="기본 할인" sub="학생 또는 사업자, 택1">
-          <div className="grid grid-cols-2 gap-3 mb-3">
-            <StatCard label="학생" value="30%" color="#D4A017" note="학생증 제시" />
-            <StatCard label="개인사업자 / 프리랜서" value="20%" color="#D4A017" note="사업자등록증 또는 증빙" />
-          </div>
-          <InfoBox items={["전 장비 적용 (시네마 장비 포함)", "장기 할인과 함께 적용할 수 있어요."]} />
-        </Section>
-
-        {/* 02 장기 */}
-        <Section num="02" numColor="text-orange-500" title="장기 대여 할인" sub="기본 할인과 중복 적용">
-          <table className="w-full text-sm">
-            <tbody>
-              {[["2일", "10%"], ["3~5일", "20%"], ["6~9일", "35%"], ["10~14일", "40%"], ["15~19일", "45%"], ["20일~", "50%"]].map(([label, rate]) => (
-                <tr key={label} style={{ borderBottom: "1px solid #DEDBD5" }}>
-                  <td className="py-2.5 px-3" style={{ color: "#999999" }}>{label}</td>
-                  <td className="py-2.5 px-3 text-right font-bold font-headline" style={{ color: "#E8593C" }}>{rate}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </Section>
-
-        <Section num="03" numColor="text-blue-500" title="첫 대여 후 재방문 혜택" sub={revisitTerms}>
-          <div className="grid grid-cols-2 gap-3 mb-3">
-            <StatCard label="다음 대여 할인" value="10%" color="#3B82F6" note="최대 2만원" />
-            <StatCard label="반납일부터" value="30일" color="#3B82F6" note="본인 1회" />
-          </div>
-          <AccentBox color="blue" title="결제 전 확인" desc={revisitUse} />
-        </Section>
-
-        {/* 04 소개 */}
-        <Section num="04" numColor="text-emerald-500" title="소개 할인 5%" sub="소개받은 분과 소개한 분의 할인 횟수가 달라요.">
-          <div className="grid grid-cols-2 gap-3 mb-3">
-            <StatCard label="소개받은 신규 고객" value="5%" color="#22C55E" note="첫 대여 1회만" />
-            <StatCard label="소개한 분" value="5%" color="#22C55E" note="신규 고객을 소개할 때마다" />
-          </div>
-          <AccentBox color="green" title="기본 할인과 중복 적용" desc={referralDetails} />
-        </Section>
-
-        {/* 05 히든 할인 */}
-        <Section num="05 — BONUS" numColor="text-purple-500" title="히든 할인" sub="위 할인이 전부가 아닙니다">
-          <div className="grid grid-cols-2 gap-3 mb-3">
-            <StatCard label="단골 고객" value="추가 할인" color="#A855F7" note="이용 내역에 따라" small />
-            <StatCard label="제휴업체" value="별도 협의" color="#A855F7" note="정기 이용 시" small />
-          </div>
-          <AccentBox color="purple" title="별도 문의" desc="카카오톡으로 문의하시면 상황에 맞게 안내드려요" />
-        </Section>
-
-        {/* 예시 */}
-        <Section num="EXAMPLE" numColor="text-orange-500" title="재방문 할인 예시" sub="부가세를 포함한 예상 결제 금액입니다.">
-          <CalcExample
-            label="FX3 바디 1일 · 학생 할인 후 재방문"
-            original={55000}
-            tags={[{ n: "학생 30%", c: "orange" }, { n: "재방문 10%", c: "blue" }]}
-            result={34650} pct="-37%"
-          />
-          <CalcExample
-            label="대여료 30만원 · 할인 한도 적용"
-            original={300000}
-            tags={[{ n: "재방문 최대 2만원", c: "blue" }]}
-            result={280000} pct="−2만원"
-          />
-        </Section>
-
-        {/* === 할인 계산기 === */}
-        <div className="px-6 py-8 max-w-xl mx-auto" style={{ borderTop: "1px solid #DEDBD5" }}>
-          <div className="text-[11px] tracking-[0.15em] font-semibold text-text-muted mb-2 uppercase">Calculator</div>
-          <div className="text-2xl font-bold mb-1 font-headline">내 할인 직접 계산</div>
-          <div className="text-sm mb-5" style={{ color: "#999999" }}>장비 한 개의 대여 기간과 할인 조건을 선택하세요.</div>
-
-          {/* 카테고리 탭 */}
-          <div className="text-xs mb-1.5" style={{ color: "#999999" }}>장비 카테고리</div>
-          <div className="flex gap-1.5 overflow-x-auto pb-1 mb-4" style={{ scrollbarWidth: "none" }}>
-            {Object.keys(ED).map((c) => (
-              <button key={c} onClick={() => { setSelCat(c); setSelEq(null); }}
-                className={`px-3.5 py-2 rounded-lg text-xs whitespace-nowrap transition-all font-medium ${
-                  selCat === c
-                    ? "bg-accent text-white font-semibold"
-                    : "bg-bg-primary border border-divider text-text-muted"
-                }`}>
-                {c}
-              </button>
-            ))}
-          </div>
-
-          {/* 장비 선택 */}
-          <div className="text-xs mb-1.5" style={{ color: "#999999" }}>장비 선택</div>
-          <div className="relative mb-4">
-            <select
-              value={selEq ?? ""}
-              onChange={(e) => setSelEq(e.target.value !== "" ? parseInt(e.target.value) : null)}
-              className="w-full py-3 px-3.5 pr-9 bg-bg-primary border border-divider rounded-lg text-sm appearance-none focus:outline-none focus:border-accent"
-            >
-              {!selCat ? (
-                <option value="">카테고리를 먼저 선택하세요</option>
-              ) : (
-                <>
-                  <option value="">장비를 선택하세요</option>
-                  {ED[selCat].map((e, i) => (
-                    <option key={i} value={i}>{e.n}  ·  ₩{e.p.toLocaleString()}/일 (부가세 별도)</option>
-                  ))}
-                </>
-              )}
-            </select>
-            <div className="absolute right-3 top-1/2 -translate-y-1/2 text-xs pointer-events-none" style={{ color: "#999999" }}>▼</div>
-          </div>
-
-          {/* 기본 할인 (택1) */}
-          <div className="text-xs mb-1.5" style={{ color: "#999999" }}>기본 할인 (택1)</div>
-          <div className="flex flex-wrap gap-1.5 mb-4">
-            {BD.map((d, i) => (
-              <button key={i} onClick={() => setSelBase(selBase === i ? null : i)}
-                className={`px-3 py-2 rounded-md text-xs transition-colors border ${
-                  selBase === i
-                    ? "bg-text-primary text-white border-text-primary font-medium"
-                    : "bg-bg-primary border-divider text-text-secondary hover:border-text-primary hover:text-text-primary"
-                }`}>
-                {d.n}
-              </button>
-            ))}
-          </div>
-
-          {/* 장기 대여 (택1) */}
-          <div className="text-xs mb-1.5" style={{ color: "#999999" }}>장기 대여 (택1)</div>
-          <div className="flex flex-wrap gap-1.5 mb-4">
-            {LT.map((label, i) => (
-              <button key={i} onClick={() => setSelLt(selLt === i ? null : i)}
-                className={`px-3 py-2 rounded-md text-xs transition-colors border ${
-                  selLt === i
-                    ? "bg-text-primary text-white border-text-primary font-medium"
-                    : "bg-bg-primary border-divider text-text-secondary hover:border-text-primary hover:text-text-primary"
-                }`}>
-                {label}
-              </button>
-            ))}
-          </div>
-
-          <div className="text-xs mb-1.5 text-text-secondary">추가 할인 (택1)</div>
-          <div className="flex flex-wrap gap-1.5 mb-3">
-            {(["revisit", "referral"] as const).map(kind => (
-              <button key={kind} aria-pressed={extra === kind}
-                onClick={() => setExtra(extra === kind ? null : kind)}
-                className={`px-3 py-2 rounded-md text-xs transition-colors border ${
-                  extra === kind
-                    ? "bg-accent/10 text-accent border-accent font-medium"
-                    : "bg-bg-primary border-divider text-text-secondary hover:border-text-primary hover:text-text-primary"
-                }`}>
-                {kind === "revisit" ? revisitLabel : "소개 할인 5%"}
-              </button>
-            ))}
-          </div>
-          {extra === "revisit" && <p className="mb-3 break-keep text-xs leading-relaxed text-text-secondary">
-            지급받은 혜택이 있을 때의 예상액입니다. {revisitUse}
-          </p>}
-
-          {extra === "referral" && <fieldset className="mb-3 space-y-2 text-sm text-text-secondary">
-            <legend className="sr-only">소개 할인 대상</legend>
-            {[newCustomerBenefit, referrerBenefit].map((text, i) => (
-              <label key={text} className="flex items-center gap-2 break-keep">
-                <input type="radio" name="referral" className="h-4 w-4 shrink-0 accent-accent"
-                  checked={referrer === (i === 1)} onChange={() => setReferrer(i === 1)} />
-                {text}
-              </label>
-            ))}
-          </fieldset>}
-
-          {/* 결과 카드 — 가운데 정렬 + 큰 가격 강조 */}
-          <div className="rounded-lg p-5 text-center mt-4 min-h-[80px] bg-white border border-divider" aria-live="polite">
-            {eq ? (
-              <>
-                <div className="text-xs mb-1.5 text-text-muted">{eq.n} · {settings.days}일 합계 · 부가세 포함</div>
-                {savings > 0 ? (
-                  <>
-                    <div className="text-sm line-through font-headline text-text-muted tabular-nums">₩{original.toLocaleString()}</div>
-                    <div className="text-4xl font-bold font-headline tracking-tight my-1 tabular-nums" style={{ color: "#E8593C" }}>
-                      ₩{finalPrice.toLocaleString()}
-                    </div>
-                    <div className="inline-block text-sm font-bold text-accent tabular-nums">−{pct}%</div>
-                    <div className="mt-3 pt-3 text-xs text-text-secondary border-t border-divider">
-                      <strong className="text-text-primary">₩{savings.toLocaleString()}</strong> 절약
-                      <span className="text-text-muted"> · {labels}</span>
-                      {revisitSavings > 0 && <div className="mt-1">재방문 할인액 {revisitSavings.toLocaleString()}원 포함</div>}
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <div className="text-4xl font-bold font-headline tracking-tight my-1 tabular-nums text-text-primary">
-                      ₩{original.toLocaleString()}
-                    </div>
-                    <div className="text-xs text-text-muted">정가 · 할인을 선택해보세요</div>
-                  </>
-                )}
-              </>
-            ) : (
-              <div className="py-4 text-sm text-text-muted">장비와 할인을 선택해보세요</div>
-            )}
-          </div>
-          {eq && <div className="mt-3 text-center">
-            <p className="mb-3 text-xs text-text-secondary">선택한 기간 구간의 첫 일수로 계산했어요. 정확한 일정은 내 견적에서 조정하세요.</p>
-            <Link href="/quote" className="block rounded-lg bg-tag-dark p-3 text-sm font-bold text-white" onClick={() => {
-              const isEmpty = !Object.keys(quote.items).length;
-              if (!quote.items[eq.id]) {
-                updateQuote({ ...(isEmpty ? { ...settings, start: "", end: "" } : {}), items: { ...quote.items, [eq.id]: 1 } });
-                trackAction("QuoteAdd");
-              }
-            }}>
-              {quote.items[eq.id] ? "담은 견적 보기" : Object.keys(quote.items).length ? "기존 견적에 장비만 추가" : rentalTerms[selLt ?? 0].days + "일 기준으로 견적 담기"}
-            </Link>
-          </div>}
-        </div>
-
-        {/* Perks */}
-        <div className="px-6 mb-6 max-w-xl mx-auto">
-          <div className="bg-white border border-divider rounded-lg p-4">
-            <div className="text-[11px] tracking-[0.15em] font-semibold uppercase text-text-muted mb-2.5">이용 안내</div>
-            <div className="space-y-1.5">
-              {["보증금 없음 · 선결제 없음", "카카오톡 간편 예약", "홍대입구역 도보 3분"].map((item) => (
-                <div key={item} className="flex items-start gap-2 text-xs text-text-secondary">
-                  <span className="text-accent mt-0.5 flex-shrink-0">•</span>
-                  <span>{item}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* CTA — 카카오톡 예약 */}
-        <div className="px-6 mb-8 max-w-xl mx-auto">
-          <a href={inquiryUrl} target="_blank" rel="noopener noreferrer"
-            className="flex items-center justify-center gap-2.5 w-full py-3.5 bg-[#FAE100] text-[#3C1E1E] font-bold text-center rounded-lg text-base hover:bg-[#E6D000] active:scale-[0.98] transition-all">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="#3C1E1E">
-              <path d="M12 3C6.48 3 2 6.58 2 10.9c0 2.78 1.86 5.22 4.65 6.6-.15.56-.96 3.6-.99 3.83 0 0-.02.17.09.23.11.07.24.01.24.01.32-.04 3.7-2.44 4.28-2.86.55.08 1.13.12 1.73.12 5.52 0 10-3.58 10-7.93C22 6.58 17.52 3 12 3z"/>
-            </svg>
-            카톡으로 예약 문의
+      <main className="mx-auto max-w-6xl break-keep px-4 pb-20 pt-26 min-[370px]:px-5 sm:px-8 sm:pt-32">
+        <div className="flex items-center justify-between">
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">할인 계산기</h1>
+          <a href="#conditions" className="py-2 text-sm font-medium text-text-secondary hover:text-accent">
+            할인 조건 보기 <ChevronDown className="inline" size={16} aria-hidden="true" />
           </a>
         </div>
+        <div className="accent-line mb-5 mt-2 sm:mb-8" />
+        <div data-rental-actions className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-16">
+          <section aria-label="대여 조건" className="min-w-0 space-y-4 sm:space-y-6">
+            <div>
+              <h2 className="mb-2 font-bold">장비 선택</h2>
+              <div className="grid min-w-0 gap-2 min-[370px]:grid-cols-[7.5rem_minmax(0,1fr)] sm:grid-cols-[10rem_minmax(0,1fr)]">
+                <select aria-label="장비 카테고리" className={selectStyle} value={product.category}
+                  onChange={event => setProduct(groups[event.target.selectedIndex].items[0])}>
+                  {groups.map(group => <option key={group.category}>{group.category}</option>)}
+                </select>
+                <select aria-label="장비 선택" className={selectStyle} value={product.id}
+                  onChange={event => setProduct(available.find(item => item.id === Number(event.target.value))!)}>
+                  {available.filter(item => item.category === product.category).map(item =>
+                    <option key={item.id} value={item.id}>{splitProductTitle(item.name)[0]}</option>)}
+                </select>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="font-bold">대여 기간</h2>
+                <p className={long ? "text-sm font-semibold text-accent-dark" : "text-[13px] text-text-secondary"}>
+                  {long ? `장기 할인 ${long}% 적용` : "2일부터 장기 할인"}
+                </p>
+              </div>
+              <div className="flex items-center rounded-lg border border-divider bg-white">
+                <button type="button" aria-label="대여 일수 줄이기" className={stepStyle} disabled={days <= 1} onClick={() => setDayInput(String(days - 1))}><Minus size={17} /></button>
+                <label className="flex min-w-14 items-center justify-center font-semibold tabular-nums">
+                  <input aria-label="대여 일수" inputMode="numeric" value={dayInput} className="w-9 text-center"
+                    onChange={event => {
+                      const value = event.target.value;
+                      if (/^\d{0,3}$/.test(value)) setDayInput(value);
+                    }}
+                    onBlur={() => setDayInput(String(days))} />
+                  일
+                </label>
+                <button type="button" aria-label="대여 일수 늘리기" className={stepStyle} disabled={days >= 999} onClick={() => setDayInput(String(days + 1))}><Plus size={17} /></button>
+              </div>
+            </div>
+            <div>
+              <Choices title="기본 할인" options={baseOptions} selected={base} onSelect={setBase} />
+              {base !== 0 && <p className="mt-2 text-[13px] text-text-secondary">
+                {base === 30 ? "학생증을 제시해 주세요." : "개인사업자·프리랜서는 사업자등록증 또는 증빙이 필요해요."}
+              </p>}
+            </div>
+            <div>
+              <Choices title="추가 할인" options={extraOptions} selected={extra} onSelect={setExtra} />
+              {settings.revisit && <p className="mt-2 text-[13px] leading-relaxed text-text-secondary">
+                첫 유료 대여 반납일부터 30일 이내 · 본인 1회 · 최대 2만원<br />
+                내 예약에서 지급 여부를 확인해 주세요.
+              </p>}
+              {settings.referral && <fieldset className="mt-2 text-sm text-text-secondary">
+                <legend className="sr-only">소개 할인 대상</legend>
+                {[newCustomerBenefit, referrerBenefit].map((text, index) => (
+                  <label key={text} className="flex min-h-10 items-center gap-2">
+                    <input type="radio" name="referral" className="size-4 shrink-0 accent-accent"
+                      checked={referrer === (index === 1)} onChange={() => setReferrer(index === 1)} />
+                    {text}
+                  </label>
+                ))}
+              </fieldset>}
+            </div>
+          </section>
 
+          <aside aria-label="계산 결과" className="min-w-0 rounded-2xl bg-white p-4 sm:p-6">
+            <div aria-live="polite" className="flex flex-col tabular-nums">
+              <div className="flex items-center gap-3 border-divider max-lg:order-last max-lg:border-t max-lg:pt-3 lg:mb-4 lg:border-b lg:pb-4">
+                <div className="h-12 w-16 shrink-0 sm:h-16 sm:w-20"><ProductImage product={product} decorative /></div>
+                <div className="min-w-0 [overflow-wrap:anywhere]">
+                  <p className="text-sm font-bold sm:text-base">{product.name}</p>
+                  <p className="mt-1 text-[13px] text-text-secondary">{formatPrice(product.priceDay)} × {days}일 · 부가세 별도</p>
+                </div>
+              </div>
+              {savings > 0 && <div className="mb-3 space-y-1 text-sm">
+                <p className="flex flex-wrap justify-between gap-x-2 text-text-secondary"><span>할인 전 금액</span>{formatPrice(originalGross)}</p>
+                <p className="flex flex-wrap justify-between gap-x-2 font-semibold text-accent-dark"><span>총 할인 {pct}%</span>−{formatPrice(savings)}</p>
+                {revisitSavings > 0 && <p className="text-right text-xs text-text-secondary">재방문 할인 {formatPrice(revisitSavings)} 포함</p>}
+              </div>}
+              <div className="flex flex-wrap items-center justify-between gap-x-2 max-lg:order-first max-lg:mb-3">
+                <div><h2 className="font-bold">예상 결제액</h2><p className="text-xs text-text-secondary">부가세 포함</p></div>
+                <strong className="text-2xl tracking-tight text-accent min-[370px]:text-3xl">{formatPrice(gross)}</strong>
+              </div>
+            </div>
+            <Link href="/quote" onClick={addToQuote} className="mt-4 block rounded-lg bg-accent px-2 py-3 text-center font-bold text-white hover:bg-accent-dark">
+              {inQuote ? "담은 견적 보기" : isEmpty ? "내 견적에 담기" : "기존 견적에 장비만 추가"}
+            </Link>
+            {!isEmpty && <p className="mt-2 text-center text-xs text-text-secondary">기존 견적의 대여 기간과 할인 조건을 유지해요.</p>}
+            <a href={inquiryUrl} target="_blank" rel="noopener noreferrer" className="mt-2 block rounded-lg bg-[#FAE100] py-3 text-center font-bold text-[#3C1E1E] hover:bg-[#E6D000]">카톡으로 예약 문의</a>
+          </aside>
+        </div>
+        <Conditions />
       </main>
       <Footer />
     </div>
   );
 }
 
-// --- Sub Components ---
-
-function Section({ num, title, sub, children }: { num: string; numColor?: string; title: string; sub: string; children: React.ReactNode }) {
+function Conditions() {
   return (
-    <div className="px-6 py-8 max-w-xl mx-auto" style={{ borderBottom: "1px solid #DEDBD5" }}>
-      <div className="text-[11px] tracking-[0.15em] font-semibold mb-2 text-text-muted uppercase">{num}</div>
-      <div className="text-2xl font-bold mb-1 font-headline">{title}</div>
-      <div className="text-sm mb-5" style={{ color: "#999999" }}>{sub}</div>
-      {children}
-    </div>
-  );
-}
-
-function StatCard({ label, value, color, note, small }: { label: string; value: string; color: string; note?: string; small?: boolean }) {
-  return (
-    <div className="bg-white border border-divider rounded-lg p-4 text-center">
-      <div className="text-xs mb-1.5 text-text-muted">{label}</div>
-      <div className={`font-bold font-headline tracking-tight ${small ? "text-xl" : "text-3xl"}`} style={{ color }}>{value}</div>
-      {note && <div className="break-keep text-xs mt-1.5 text-text-secondary">{note}</div>}
-    </div>
-  );
-}
-
-function InfoBox({ items }: { items: string[] }) {
-  return (
-    <div className="bg-bg-primary border border-divider rounded-lg p-4">
-      {items.map((item) => (
-        <div key={item} className="flex items-start gap-2 text-sm py-1" style={{ color: "#666666" }}>
-          <span className="text-text-muted mt-0.5">·</span>
-          <span>{item}</span>
+    <section id="conditions" className="mt-10 scroll-mt-24 border-t border-divider pt-7 sm:mt-14">
+      <h2 className="text-xl font-bold sm:text-2xl">할인 조건</h2>
+      <p className="mt-2 text-sm text-text-secondary">기본 할인 → 장기 할인 → 추가 할인 순서로 남은 금액에 적용해요.</p>
+      <div className="mt-5 grid gap-x-12 lg:grid-cols-2">
+        <div>
+          <Condition title="기본 할인" rate="학생 30% · 사업자 20%">
+            <p>시네마 장비를 포함한 전 장비에 적용해요. 학생은 학생증, 개인사업자·프리랜서는 사업자등록증 또는 증빙을 제시해 주세요. 두 혜택 중 하나를 선택할 수 있어요.</p>
+          </Condition>
+          <Condition title="장기 대여" rate="최대 50%">
+            <dl className="grid grid-cols-2 gap-x-5 gap-y-2">
+              {rentalTerms.filter(term => term.rate).map(term => (
+                <div key={term.days} className="flex justify-between">
+                  <dt>{term.label}</dt><dd className="font-semibold text-text-primary">{term.rate}%</dd>
+                </div>
+              ))}
+            </dl>
+          </Condition>
         </div>
-      ))}
-    </div>
+        <div>
+          <Condition title="첫 대여 후 재방문" rate="10% · 최대 2만원">
+            <p>{revisitTerms}</p><p>{revisitUse}</p>
+            <div className="space-y-1 rounded-lg bg-white p-3">
+              <h3 className="font-semibold text-text-primary">재방문 할인 예시 · 부가세 포함</h3>
+              <p>FX3 바디 1일 · 학생 30% + 재방문 10%<br />55,000원 → <strong>34,650원</strong></p>
+              <p>30만원 대여 시 한도 적용 → <strong>280,000원</strong></p>
+            </div>
+          </Condition>
+          <Condition title="소개 할인" rate="5%">
+            <p>{newCustomerBenefit}<br />{referrerBenefit}</p><p>{referralDetails}</p>
+          </Condition>
+          <Condition title="히든 할인" rate="별도 문의">
+            <p>단골 고객은 이용 내역에 따라 추가 할인을 받을 수 있어요. 제휴업체의 정기 대여는 카카오톡으로 문의해 주세요.</p>
+          </Condition>
+        </div>
+      </div>
+      <p className="mt-6 text-sm text-text-secondary">보증금·선결제 없이 카카오톡으로 예약하세요. 홍대입구역 1번 출구에서 도보 3분입니다.</p>
+    </section>
   );
 }
 
-function AccentBox({ title, desc }: { color?: string; title: string; desc: string }) {
-  // 다색 (blue/green/purple) → 옅은 회색 박스로 통일. 박스 형식은 유지.
+function Condition({ title, rate, children }: { title: string; rate: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-lg p-3.5 bg-bg-primary border border-divider">
-      <div className="font-bold text-sm text-text-primary mb-1">{title}</div>
-      <div className="text-xs text-text-muted leading-relaxed">{desc}</div>
-    </div>
-  );
-}
-
-function CalcExample({ label, original, tags, result, pct }: { label: string; original: number; tags: { n: string; c: string }[]; result: number; pct: string }) {
-  return (
-    <div className="bg-bg-primary border border-divider rounded-lg p-4 mb-2.5">
-      <div className="text-xs mb-2.5" style={{ color: "#999999" }}>{label}</div>
-      <div className="flex items-center gap-1.5 flex-wrap text-sm text-text-muted">
-        <span className="line-through tabular-nums">₩{original.toLocaleString()}</span>
-        {tags.map((t, i) => (
-          <span key={i}>
-            <span className="text-text-muted mx-0.5">·</span>
-            <span className="text-text-secondary">{t.n}</span>
-          </span>
-        ))}
-      </div>
-      <div className="text-2xl font-bold font-headline tracking-tight mt-2 tabular-nums" style={{ color: "#E8593C" }}>
-        ₩{result.toLocaleString()} <span className="text-sm font-semibold text-accent ml-1">{pct}</span>
-      </div>
-    </div>
+    <details className="group border-b border-divider">
+      <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-1 py-4 font-semibold [&::-webkit-details-marker]:hidden">
+        {title}
+        <span className="flex items-center gap-1 text-sm text-accent-dark">{rate}<ChevronDown size={16} className="text-text-secondary group-open:rotate-180" aria-hidden="true" /></span>
+      </summary>
+      <div className="space-y-3 pb-5 text-sm leading-relaxed text-text-secondary">{children}</div>
+    </details>
   );
 }

@@ -97,3 +97,14 @@ test("무료 포함 홍보는 제거하고 할인 조건과 구성품 확인 방
   assert.match(terms,/현재 할인 안내/);
   assert.ok(discount.includes("34,650") && discount.includes("280,000"));
 });
+
+test("할인 계산기는 조건 안내보다 장비 선택과 부가세 포함 결제액을 먼저 보여 준다", async () => {
+  const { default: Discount } = await import("../client/src/pages/Discount.tsx");
+  const page = renderToStaticMarkup(React.createElement(Discount));
+  const select = page.indexOf('aria-label="장비 선택"');
+  const result = page.indexOf("예상 결제액");
+  assert.ok(select > 0 && select < result && result < page.indexOf('id="conditions"'));
+  assert.match(page, /aria-label="대여 일수"[^>]*value="1"/);
+  assert.match(page, /예상 결제액[\s\S]*부가세 포함[\s\S]*55,000원/);
+  assert.match(page, /href="\/quote"[^>]*>내 견적에 담기/);
+});

@@ -99,3 +99,15 @@ test("소개 링크와 재방문을 중복 계산하지 않고 소개 정보를 
   assert.ok(quoteText(q,"문의").includes(q.referralCode));
   assert.doesNotMatch(quoteText(q,"문의"),/재방문/);
 });
+
+test("할인 계산기 정가에는 장기 할인을 적용하지 않고 절약액에는 모든 할인을 포함한다", () => {
+  const fx3 = { ...emptyQuote, items: {71: 1}, days: 5 };
+  const longOnly = estimate(fx3);
+  assert.equal(longOnly.originalGross, 275000);
+  assert.equal(longOnly.gross, 220000);
+  const stacked = estimate({ ...fx3, base: 30, revisit: true });
+  assert.equal(stacked.originalGross, 275000);
+  assert.equal(stacked.gross, 138600);
+  assert.equal(stacked.originalGross - stacked.gross, 136400);
+  assert.equal(stacked.revisitSavings, 15400);
+});
