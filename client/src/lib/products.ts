@@ -29,6 +29,16 @@ const photos = {
   gm2470: "/images/products/fe24-70-gm2.jpg",
 };
 
+// 무선 송수신기를 예약 시 무료로 요청할 수 있는 풀세트. BURANO(13)는 기본 포함.
+export const wirelessRequestSets = [
+  { id: 170, label: "FX3 풀세트" },
+  { id: 179, label: "FX6 풀세트" },
+  { id: 182, label: "FX9 풀세트" },
+  { id: 112, label: "A7S3 풀세트" },
+  { id: 84, label: "RED 코모도 풀세트" },
+  { id: 1, label: "PYXIS 6K 풀세트" },
+];
+
 export const products: Product[] = [
   {
   id: 1,

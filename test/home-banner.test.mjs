@@ -37,16 +37,17 @@ test("기존 배너 높이를 유지하고 오른쪽 카드는 데스크톱에�
   assert.match(panels[1], /무선 송수신기[\s\S]*추가 비용[\s\S]*₩0/);
 });
 
-test("BURANO 풀세트는 무선 기본 포함, 나머지 대상 5종은 요청 시 제공한다", async () => {
+test("BURANO 풀세트는 무선 기본 포함, PYXIS 포함 6종은 요청 시 무료 제공한다", async () => {
   const { Router, Route } = await import("wouter");
   const { default: ProductDetail } = await import("../client/src/pages/ProductDetail.tsx");
   const render = id => renderToStaticMarkup(React.createElement(Router, { ssrPath: "/product/" + id },
     React.createElement(Route, { path: "/product/:id", component: ProductDetail }))).replace(/<[^>]+>/g, " ");
 
   assert.match(panels[1], /BURANO 풀세트[^<]*기본 포함/);
-  assert.ok(panels[1].includes("예약 시 요청해 주세요"));
+  assert.match(panels[1], /PYXIS 6K 풀세트[\s\S]*위 6종은 예약 시 요청해 주세요/);
+  assert.match(panels[1], /BURANO 기본 포함 · 나머지 6종 요청 시/);
   assert.doesNotMatch(panels[1], /무선 송수신기는 예약 시 요청|요청 시에만 제공/);
-  for (const id of [84, 112, 170, 179, 182]) {
+  for (const id of [1, 84, 112, 170, 179, 182]) {
     const detail = render(id);
     assert.ok(detail.includes("무선 송수신기 · 요청 시에만 제공"), String(id));
     assert.ok(detail.includes("기본 구성품") && detail.includes("예약 시 요청해 주세요"), String(id));

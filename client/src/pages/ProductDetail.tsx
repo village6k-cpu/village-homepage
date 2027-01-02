@@ -10,7 +10,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import UsageNoticePopup from "@/components/UsageNoticePopup";
 import RentalActions from "@/components/RentalActions";
-import { products, formatPrice, Product, splitProductTitle } from "@/lib/products";
+import { products, formatPrice, Product, splitProductTitle, wirelessRequestSets } from "@/lib/products";
 import { productComponents, Component } from "@/lib/productComponents";
 
 const tagStyles: Record<string, string> = {
@@ -56,7 +56,7 @@ export default function ProductDetail() {
 
   // BURANO 베이직(9)은 무선 제외, 풀세트(13)는 테라덱 기본 제공.
   const isBuranoFullSet = id === 13;
-  const wirelessOnRequest = [84, 112, 170, 179, 182].includes(id);
+  const wirelessOnRequest = wirelessRequestSets.some(set => set.id === id);
 
   // Find related products in same category (exclude self)
   const related = products

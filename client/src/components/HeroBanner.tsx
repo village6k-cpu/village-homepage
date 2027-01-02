@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { Link } from "wouter";
 import { inquiryUrl } from "@/lib/rental";
-import { formatPrice } from "@/lib/products";
+import { formatPrice, wirelessRequestSets } from "@/lib/products";
 
 const slides = [
   {
@@ -27,14 +27,8 @@ const slides = [
     type: "solid" as const,
     title: "풀세트 구성 업그레이드",
     subtitle: "무선 송수신기 추가 비용 0원",
-    badges: [
-      { label: "FX3 풀세트" },
-      { label: "FX6 풀세트" },
-      { label: "FX9 풀세트" },
-      { label: "A7S3 풀세트" },
-      { label: "RED 코모도 풀세트" },
-    ],
-    notice: "위 5종은 예약 시 요청해 주세요.",
+    badges: wirelessRequestSets,
+    notice: `위 ${wirelessRequestSets.length}종은 예약 시 요청해 주세요.`,
     bottomNote: "BURANO 풀세트 기본 포함 · 테라덱 볼트 1000 XT (1:1)",
     cta: "풀세트 장비 보기",
     link: "/equipment/카메라 풀세트",
@@ -100,7 +94,7 @@ function UpgradeCard() {
       <div className="mb-3 flex flex-col items-center gap-3 rounded-lg border border-[#22C55E]/25 bg-[#22C55E]/10 px-3.5 py-5">
         <span className="material-symbols-outlined text-[#22C55E]" style={{ fontSize: "40px" }} aria-hidden="true">sensors</span>
         <p className="text-sm font-bold text-[#22C55E]">무선 송수신기</p>
-        <p className="text-[11px] text-white/50">BURANO 기본 포함 · 나머지 5종 요청 시</p>
+        <p className="text-[11px] text-white/50">BURANO 기본 포함 · 나머지 {wirelessRequestSets.length}종 요청 시</p>
       </div>
       <div className="rounded-lg border border-white/10 bg-white/[0.04] p-3.5 text-center">
         <p className="mb-1 text-xs text-white/50">추가 비용</p>
