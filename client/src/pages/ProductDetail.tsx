@@ -47,14 +47,16 @@ export default function ProductDetail() {
     );
   }
 
-  const components = productComponents[id] || [];
+  const parts = productComponents[id] || [];
+  const components = parts.filter(part => !part.wirelessOnRequest);
+  const wireless = parts.find(part => part.wirelessOnRequest);
   const [title, included] = splitProductTitle(product.name);
   const cam = camcorders.find(c => c.id === product.id);
   const discountPrice = Math.round(product.priceDay * 0.7);
   const tagClass = product.tag ? tagStyles[product.tag] || "" : "";
   const noticeVariant = product.zoomLensCenter || [69, 92, 106, 107].includes(id) ? "gm-zoom" : "default";
 
-  // 풀세트 상품 (무선 송수신기 포함)
+  // 무선 송수신기를 예약 시 요청할 수 있는 풀세트
   const FULLSET_IDS = [13, 84, 112, 170, 179, 182];
   const isFullSet = FULLSET_IDS.includes(id);
 
@@ -132,11 +134,11 @@ export default function ProductDetail() {
                 )}
               </div>
 
-              {/* 풀세트 무선 송수신기 포함 배지 */}
+              {/* 풀세트 무선 송수신기 요청 안내 */}
               {isFullSet && (
-                <div className="flex items-center gap-2 px-4 py-3 mb-4 rounded-xl bg-emerald-50 border border-emerald-200">
+                <div className="flex flex-wrap items-center gap-2 px-4 py-3 mb-4 rounded-xl bg-emerald-50 border border-emerald-200">
                   <span className="material-symbols-outlined text-emerald-500 !text-lg">sensors</span>
-                  <span className="text-sm font-semibold text-emerald-600">무선 송수신기 포함</span>
+                  <span className="text-sm font-semibold text-emerald-600">무선 송수신기 · 요청 시에만 제공</span>
                   <span className="text-xs text-emerald-500 ml-auto">추가 비용 없음</span>
                 </div>
               )}
@@ -164,12 +166,6 @@ export default function ProductDetail() {
                   <div className="flex items-center gap-2 text-sm">
                     <span className="text-accent">✓</span>
                     <span className="text-text-secondary">{cam ? includedKit : cameraContents(product)}</span>
-                  </div>
-                )}
-                {isFullSet && (
-                  <div className="flex items-center gap-2 text-sm">
-                    <span className="text-accent">✓</span>
-                    <span className="text-text-secondary font-medium">무선 송수신기 포함 (가격 동일)</span>
                   </div>
                 )}
                 <div className="flex items-center gap-2 text-sm">
@@ -203,10 +199,12 @@ export default function ProductDetail() {
         {components.length > 0 && (
           <div className="max-w-5xl mx-auto px-6 md:px-12 pb-16">
             <div className="mb-6">
-              <h2 className="text-xl md:text-2xl font-bold mb-2">세트 구성품</h2>
+              <h2 className="text-xl md:text-2xl font-bold mb-2">{isFullSet ? "기본 구성품" : "세트 구성품"}</h2>
               <div className="accent-line" />
               <p className="text-text-muted text-sm mt-3">
-                이 장비를 대여하시면 아래 구성품이 모두 포함됩니다.
+                {isFullSet
+                  ? <>{wireless && wireless.name + " "}무선 송수신기가 필요하면 예약 시 요청해 주세요.</>
+                  : "이 장비를 대여하시면 아래 구성품이 모두 포함됩니다."}
               </p>
             </div>
 

@@ -24,7 +24,7 @@ const slides = [
   {
     type: "solid" as const,
     title: "풀세트 구성 업그레이드",
-    subtitle: "무선 송수신기 포함, 가격은 그대로",
+    subtitle: "무선 송수신기는 예약 시 요청해 주세요",
     badges: [
       { label: "FX3 풀세트" },
       { label: "FX6 풀세트" },
@@ -104,7 +104,7 @@ function UpgradeCard() {
       <div className="flex flex-col items-center gap-1.5 rounded-lg border border-green-500/25 bg-green-500/10 px-1 py-3 sm:gap-3 sm:p-5">
         <Radio aria-hidden="true" className="size-8 text-green-400 sm:size-10" />
         <p className="text-xs font-bold text-green-400 sm:text-sm">무선 송수신기</p>
-        <p className="text-[11px] text-white/80">기본 포함</p>
+        <p className="text-[11px] text-white/80">요청 시에만 제공</p>
       </div>
       <div className="mt-2 rounded-lg border border-white/10 bg-white/[0.04] p-2 sm:mt-3 sm:p-3.5">
         <p className="text-[11px] text-white/80 sm:text-xs">추가 비용</p>
